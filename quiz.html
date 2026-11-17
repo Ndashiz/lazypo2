@@ -1077,6 +1077,28 @@ body { padding-left: 64px; }
 .review-actions {
   display: flex; justify-content: space-between; align-items: center;
 }
+/* Phrase d'exemple — le mot en contexte, juste sous la comparaison */
+.review-example {
+  margin: -12px 0 16px; padding: 12px 16px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+}
+.review-example-label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--muted); margin-bottom: 6px;
+}
+.review-example-text {
+  font-size: 15px; line-height: 1.55; color: var(--text);
+}
+/* Le mot cherché, repéré dans sa phrase */
+.review-example-text mark {
+  background: rgba(59,130,246,.18); color: var(--text);
+  font-weight: 700; border-radius: 4px; padding: 1px 3px;
+}
+/* La phrase d'exemple suit l'exemple : coller la note juste dessous */
+.review-example + .review-extra-info { margin-top: 0; }
+
 .review-extra-info {
   margin: -12px 0 24px; padding: 12px 16px;
   background: rgba(96,165,250,.08); border: 1px solid rgba(96,165,250,.22);
@@ -2747,6 +2769,10 @@ tr.row-selected { background: rgba(59,130,246,.05); }
             <div class="review-col-label right">✅ Correct answer <span id="review-correct-flag"></span></div>
             <div class="review-answer-box right" id="review-correct">—</div>
           </div>
+        </div>
+        <div class="review-example" id="review-example" style="display:none;">
+          <div class="review-example-label">📖 Example <span id="review-example-flag"></span></div>
+          <div class="review-example-text" id="review-example-text"></div>
         </div>
         <div class="review-extra-info" id="review-extra-info" style="display:none;"></div>
 
@@ -5553,6 +5579,26 @@ function buildQuizQueue(filter, count, mode) {
 
 /* Phrase à trou : masque le mot source dans sa phrase d'exemple.
    Retourne null si la phrase ne contient pas le mot (pas de cloze possible). */
+/* Entoure d'un <mark> le mot cherché dans sa phrase d'exemple. Même recherche
+   que buildClozeItem (mot entier, puis sans article) pour que la phrase soit
+   surlignée exactement là où le cloze aurait troué. Renvoie la phrase échappée
+   telle quelle si le mot ne s'y retrouve pas — une phrase non surlignée reste
+   utile, et on n'invente pas une correspondance approximative. */
+function highlightWordIn(sentence, sourceWord) {
+  const ex  = (sentence || '').trim();
+  const src = (sourceWord || '').trim();
+  if (!ex) return '';
+  const candidates = [src, stripArticles(src)].filter(Boolean);
+  for (const cand of candidates) {
+    const idx = ex.toLowerCase().indexOf(cand.toLowerCase());
+    if (idx === -1) continue;
+    return escHtml(ex.slice(0, idx))
+         + '<mark>' + escHtml(ex.substr(idx, cand.length)) + '</mark>'
+         + escHtml(ex.slice(idx + cand.length));
+  }
+  return escHtml(ex);
+}
+
 function buildClozeItem(word) {
   const ex  = (word.example_sentence || '').trim();
   const src = (word.source_word || '').trim();
@@ -6423,6 +6469,16 @@ function showReviewItem() {
   const [askLang, ansLang] = itemLangs({ word: a.word, direction: a.direction });
   document.getElementById('review-asked-flag').innerHTML   = flagHtml(askLang);
   document.getElementById('review-correct-flag').innerHTML = flagHtml(ansLang);
+
+  // Phrase d'exemple : le mot en contexte, c'est souvent elle qui fait comprendre
+  // l'erreur. En cloze la phrase est déjà affichée à trou plus haut — la montrer
+  // complète ici, c'est justement la réponse remise dans sa phrase.
+  const exText = (a.word.example_sentence || '').trim();
+  document.getElementById('review-example').style.display   = exText ? 'block' : 'none';
+  // Toujours réécrit, même vide : sinon le bloc masqué garderait la phrase du mot précédent
+  document.getElementById('review-example-text').innerHTML  = exText ? highlightWordIn(exText, a.word.source_word) : '';
+  document.getElementById('review-example-flag').innerHTML  = exText
+    ? flagHtml(itemLangs({ word: a.word, direction: 'forward' })[0]) : '';
 
   const infoEl = document.getElementById('review-extra-info');
   infoEl.textContent    = a.word.extra_info ? 'ℹ️ ' + a.word.extra_info : '';

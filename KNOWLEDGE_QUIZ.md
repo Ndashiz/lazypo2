@@ -536,6 +536,18 @@ répondus juste ou passés —, dans l'ordre de la session. Le titre suit le con
 `🚩 Flagged words` ou `🔍 Errors & 🚩 flagged words`), une pastille « 🚩 Flagged during the test »
 marque ces mots, et une bonne réponse s'affiche en vert (`✅ Your answer`) au lieu d'être barrée.
 
+> **Phrase d'exemple** — bloc `📖 Example` sous la comparaison ❌/✅ (avant `extra_info`), avec le
+> drapeau de la langue source. `highlightWordIn()` entoure le mot cherché d'un `<mark>` en
+> reprenant la recherche de `buildClozeItem()` (mot entier, puis sans article) : la phrase est
+> donc surlignée exactement là où le cloze aurait troué. Si le mot ne s'y retrouve pas, la phrase
+> s'affiche sans surlignage plutôt qu'avec une correspondance approximative — et elle est toujours
+> passée par `escHtml()`, le `<mark>` étant le seul balisage inséré.
+>
+> En `cloze`, la phrase à trou est déjà en haut : le bloc montre la version complète, donc la
+> réponse remise dans sa phrase. Masqué **et vidé** quand le mot n'a pas d'exemple — sinon le bloc
+> caché garderait la phrase du mot précédent. Corriger la phrase depuis ✏️ Fix this word la met à
+> jour aussitôt, `reviewCommitEdit()` rappelant `showReviewItem()`.
+
 **Résumé** : section **🚩 Flagged during this test**, au-dessus de « Words to review » — mot et
 traduction. N'y restent que les mots **toujours** flaggés : un flag retiré ou un mot
 supprimé pendant la review en sort.
