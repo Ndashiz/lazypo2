@@ -116,7 +116,7 @@ Tool to ease my life as a PO.
 | `pi.html` | (auth) | **PI Settings** — the Program Increment defined once: dates, derived sprints, releases, features (Jira import + manual), Excel round-trip, today-relative cockpit |
 | `account.html` | — | Profile, avatar, countdowns, sign out |
 | `admin.html` | admin | User approval, module access requests, notifications |
-| `quiz.html` | quiz | Knowledge Quiz — vocabulary (EN/NL→FR), SM-2 spaced repetition, XP, multi feed, NL grammar (23 chapters), NL irregular verbs, storycards (short texts to learn by heart — table `storycards`, [`storycards_schema.sql`](storycards_schema.sql)) |
+| `quiz.html` | quiz | Knowledge Quiz — vocabulary (EN/NL→FR), SM-2 spaced repetition, XP, multi feed, NL grammar (23 chapters), NL irregular verbs (list + fill-in-the-grid quiz in their own tab, conjugation trainer in grammar chapter 23), storycards (short texts to learn by heart — table `storycards`, [`storycards_schema.sql`](storycards_schema.sql)) |
 | `lazypo_generator.html` | scope | Scope of Work email generator (.eml / HTML export) · named drafts, auto-deleted 7 days after their last save ([`sow_drafts_schema.sql`](sow_drafts_schema.sql)) |
 | `sprintplanner.html` | sprint | Sprint planning + PPTX export |
 | `jira.html` | jira | Jira hub (Query Saver, Dashboard, PI Timeline, File Cleaner) |

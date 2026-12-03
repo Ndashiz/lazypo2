@@ -2489,6 +2489,112 @@ tr.row-selected { background: rgba(59,130,246,.05); }
   .sc-input.big { font-size: 18px; }
   .sc-keys { display: none; }                    /* pas de clavier sur téléphone */
 }
+
+/* ══════════════════════════════════════════
+   ONGLET VERBES — verbes irréguliers NL : la liste, puis le quiz grille
+   (l'infinitif est donné, on remplit le reste de la ligne) et sa correction.
+   Les « tableaux » sont des grilles CSS : sur téléphone, chaque verbe du
+   quiz devient une petite fiche au lieu d'une ligne à faire défiler.
+══════════════════════════════════════════ */
+#view-verbes { --vg-muted: #8f8f8f; --vg-soft: #b5b5b5; }
+#view-verbes [hidden] { display: none !important; }
+.vg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vg-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.vg-head h2 { font-size: 18px; font-weight: 600; }
+.vg-head p { font-size: 13px; color: var(--vg-muted); margin-top: 4px; }
+.vg-switch { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; }
+.vg-switch-btn {
+  padding: 8px 16px; min-height: 40px; background: transparent; border: none; border-radius: 7px;
+  color: var(--vg-soft); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; transition: background .15s, color .15s;
+}
+.vg-switch-btn:hover:not(.active) { color: var(--text); background: var(--surface2); }
+.vg-switch-btn.active { background: #2563eb; color: #fff; font-weight: 600; }
+
+.vg-tools { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.vg-search { display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; max-width: 360px; }
+.vg-lbl { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--vg-muted); }
+.vg-count { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--vg-muted); white-space: nowrap; padding-bottom: 12px; }
+.vg-input {
+  width: 100%; box-sizing: border-box; padding: 9px 10px; min-height: 44px;
+  background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px;
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.vg-input.mono { font-family: 'DM Mono', monospace; }
+.vg-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,.2); }
+.vg-search .vg-input { padding: 10px 14px; border-radius: 10px; font-size: 15px; }
+select.vg-input { cursor: pointer; }
+
+.vg-table { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
+.vg-table.live { border-color: #2563eb; }
+.vg-table-inner { min-width: 820px; }
+.vg-row { display: grid; gap: 10px; align-items: center; padding: 12px 18px; border-bottom: 1px solid #1f1f1f; font-family: 'DM Mono', monospace; font-size: 14px; }
+.vg-row:last-child { border-bottom: none; }
+.vg-row.head { padding: 13px 18px; border-bottom: 1px solid var(--border2); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--vg-muted); }
+.vg-cols-list   { grid-template-columns: 1.1fr 1.5fr 1fr 1fr 1fr 1.2fr .8fr; }
+.vg-cols-quiz   { grid-template-columns: 1fr 1.4fr 1fr 1fr 1.2fr 1fr; }
+.vg-cols-result { grid-template-columns: 1fr 1.3fr 1fr 1fr 1.2fr 1fr .8fr; align-items: start; line-height: 1.5; }
+.vg-row.head.vg-cols-result { align-items: center; }
+.vg-inf { font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.vg-cols-quiz .vg-inf, .vg-cols-result .vg-inf { font-size: 17px; }
+.vg-trad { font-family: 'DM Sans', sans-serif; font-size: 13px; font-style: italic; color: #93c5fd; }
+.vg-ott { color: #c4b5fd; }
+.vg-ovt { color: #93c5fd; }
+.vg-ovtpl { color: var(--vg-soft); }
+.vg-vtt { color: #86efac; }
+.vg-aux { font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--vg-soft); }
+.vg-cell { display: block; min-width: 0; overflow-wrap: anywhere; }
+.vg-cell.sans { font-family: 'DM Sans', sans-serif; }
+.vg-cell-lbl { display: none; margin-bottom: 4px; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--vg-muted); }
+.vg-empty { padding: 28px 18px; text-align: center; font-size: 14px; color: var(--vg-soft); }
+
+.vg-settings { display: flex; gap: 28px; flex-wrap: wrap; padding: 18px 20px; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.vg-setting { display: flex; flex-direction: column; gap: 8px; }
+.vg-settings .qz-pill-group { background: var(--bg); align-self: flex-start; }
+.vg-settings .qz-pill { padding: 7px 14px; min-height: 36px; color: var(--vg-muted); }
+.vg-settings .qz-pill.active { color: var(--text); font-weight: 600; }
+.vg-note { margin-bottom: 16px; padding: 12px 14px; border-radius: 10px; background: rgba(59,130,246,.08); border: 1px solid rgba(59,130,246,.3); color: #bfdbfe; font-size: 13px; line-height: 1.5; }
+.vg-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.vg-filled { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--vg-soft); }
+.vg-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.vg-actions button { min-height: 44px; }
+.vg-btn-quiet {
+  padding: 10px 16px; background: transparent; color: var(--vg-soft); border: 1px solid var(--border2);
+  border-radius: var(--r); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: color .15s, background .15s;
+}
+.vg-btn-quiet:hover { color: var(--text); background: var(--surface2); }
+.vg-hint { margin-top: 16px; text-align: center; font-size: 12px; color: var(--vg-muted); }
+
+.vg-stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.vg-stat { flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.vg-stat-num { font-family: 'DM Mono', monospace; font-size: 34px; font-weight: 700; line-height: 1.1; }
+.vg-stat-num.good { color: #86efac; }
+.vg-stat-num.warn { color: #fcd34d; }
+.vg-stat-lbl { font-size: 13px; color: var(--vg-soft); overflow-wrap: anywhere; }
+.vg-ok { color: #86efac; }
+.vg-bad { color: #fca5a5; text-decoration: line-through; }
+.vg-bad.blank { text-decoration: none; }
+.vg-fix { display: block; font-weight: 700; color: var(--text); }
+.vg-score { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; color: #fcd34d; }
+.vg-score.perfect { color: #86efac; }
+#vg-result .vg-actions { margin-top: 16px; }
+
+@media (max-width: 720px) {
+  /* Quiz et correction : une fiche par verbe, deux cases par ligne */
+  #vg-quiz .vg-table-inner, #vg-result .vg-table-inner { min-width: 0; }
+  #vg-quiz .vg-row.head, #vg-result .vg-row.head { display: none; }
+  .vg-cols-quiz, .vg-cols-result { grid-template-columns: 1fr 1fr; gap: 12px 10px; padding: 16px 14px; }
+  .vg-cols-quiz .vg-inf, .vg-cols-result .vg-inf { grid-column: 1 / -1; font-size: 19px; }
+  .vg-cols-quiz .vg-cell.wide, .vg-cols-result .vg-cell.wide { grid-column: 1 / -1; }
+  .vg-cols-result .vg-score { grid-column: 1 / -1; }
+  .vg-cell-lbl { display: block; }
+  .vg-input { font-size: 16px; }                 /* iOS zoome sous 16px */
+  .vg-foot { flex-direction: column; align-items: stretch; }
+  .vg-actions > button { flex: 1 1 auto; }
+  .vg-count { padding-bottom: 0; }
+}
 </style>
 </head>
 <body>
@@ -2512,6 +2618,7 @@ tr.row-selected { background: rgba(59,130,246,.05); }
       <button class="qz-tab"        data-tab="multi"    role="tab" aria-selected="false">👥 Multi</button>
       <button class="qz-tab"        data-tab="grammar"  role="tab" aria-selected="false">📖 Grammaire</button>
       <button class="qz-tab"        data-tab="storycards" role="tab" aria-selected="false">🗂️ Storycards</button>
+      <button class="qz-tab"        data-tab="verbes"   role="tab" aria-selected="false">🔤 Verbes</button>
     </div>
   </div>
 
@@ -3567,6 +3674,118 @@ tr.row-selected { background: rgba(59,130,246,.05); }
         <button class="btn-primary sc-nav-btn" id="sc-next">Next →</button>
       </div>
       <p class="sc-keys" id="sc-keys"></p>
+    </div>
+
+  </section>
+
+  <!-- ════════════════════════════════
+       VIEW: VERBES IRRÉGULIERS (liste + quiz grille)
+  ════════════════════════════════ -->
+  <section class="qz-view" id="view-verbes" role="tabpanel">
+
+    <div class="vg-head">
+      <div>
+        <h2 id="vg-title">Verbes irréguliers — néerlandais</h2>
+        <p id="vg-sub">Infinitif, O.T.T., O.V.T. (prétérit) et V.T.T. (participe passé) avec son auxiliaire.</p>
+      </div>
+      <div class="vg-switch" role="group" aria-label="Affichage des verbes">
+        <button type="button" class="vg-switch-btn active" data-vg-view="list" aria-pressed="true">Liste</button>
+        <button type="button" class="vg-switch-btn" data-vg-view="quiz" aria-pressed="false">Quiz grille</button>
+      </div>
+    </div>
+
+    <!-- ── Liste ── -->
+    <div id="vg-list">
+      <div class="vg-tools">
+        <div class="vg-search">
+          <label class="vg-lbl" for="vg-search-input">Chercher</label>
+          <input class="vg-input" type="search" id="vg-search-input" placeholder="Un verbe ou sa traduction…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <span class="vg-count" id="vg-count" aria-live="polite"></span>
+      </div>
+      <div class="vg-table">
+        <div class="vg-table-inner" role="table" aria-label="Verbes irréguliers néerlandais">
+          <div class="vg-row head vg-cols-list" role="row">
+            <span role="columnheader">Infinitif</span>
+            <span role="columnheader">Traduction</span>
+            <span role="columnheader">O.T.T. (hij)</span>
+            <span role="columnheader">O.V.T. sg.</span>
+            <span role="columnheader">O.V.T. pl.</span>
+            <span role="columnheader">V.T.T. (participe)</span>
+            <span role="columnheader">Aux.</span>
+          </div>
+          <div id="vg-list-rows" role="rowgroup"></div>
+          <p class="vg-empty" id="vg-list-empty" hidden></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Quiz grille : à remplir ── -->
+    <div id="vg-quiz" hidden>
+      <div class="vg-settings" id="vg-settings">
+        <div class="vg-setting">
+          <span class="vg-lbl" id="vg-count-lbl">Nombre de verbes</span>
+          <div class="qz-pill-group" id="vg-count-pills" role="group" aria-labelledby="vg-count-lbl">
+            <button type="button" class="qz-pill active" data-n="5"  aria-pressed="true">5</button>
+            <button type="button" class="qz-pill"        data-n="10" aria-pressed="false">10</button>
+            <button type="button" class="qz-pill"        data-n="20" aria-pressed="false">20</button>
+            <button type="button" class="qz-pill"        data-n="40" aria-pressed="false">Les 40</button>
+          </div>
+        </div>
+        <div class="vg-setting">
+          <span class="vg-lbl" id="vg-pick-lbl">Quels verbes</span>
+          <div class="qz-pill-group" id="vg-pick-pills" role="group" aria-labelledby="vg-pick-lbl">
+            <button type="button" class="qz-pill active" data-pick="random" aria-pressed="true">Au hasard</button>
+            <button type="button" class="qz-pill"        data-pick="weak"   aria-pressed="false">À retravailler</button>
+          </div>
+        </div>
+      </div>
+      <p class="vg-note" id="vg-note" hidden></p>
+      <div class="vg-table live">
+        <div class="vg-table-inner">
+          <div class="vg-row head vg-cols-quiz" aria-hidden="true">
+            <span>Infinitif</span>
+            <span>Traduction</span>
+            <span>O.V.T. sg.</span>
+            <span>O.V.T. pl.</span>
+            <span>V.T.T. (participe)</span>
+            <span>Auxiliaire</span>
+          </div>
+          <div id="vg-grid-rows"></div>
+        </div>
+      </div>
+      <div class="vg-foot">
+        <span class="vg-filled" id="vg-filled"></span>
+        <div class="vg-actions">
+          <button type="button" class="vg-btn-quiet" id="vg-abandon">Abandonner</button>
+          <button type="button" class="btn-primary" id="vg-check">Vérifier la grille</button>
+        </div>
+      </div>
+      <p class="vg-hint">Entrée ou Tab passe à la case suivante. Une case laissée vide compte comme une erreur.</p>
+    </div>
+
+    <!-- ── Quiz grille : correction ── -->
+    <div id="vg-result" hidden>
+      <div class="vg-stats" id="vg-stats"></div>
+      <div class="vg-table">
+        <div class="vg-table-inner">
+          <div class="vg-row head vg-cols-result" aria-hidden="true">
+            <span>Infinitif</span>
+            <span>Traduction</span>
+            <span>O.V.T. sg.</span>
+            <span>O.V.T. pl.</span>
+            <span>V.T.T. (participe)</span>
+            <span>Auxiliaire</span>
+            <span>Résultat</span>
+          </div>
+          <div id="vg-result-rows"></div>
+        </div>
+      </div>
+      <div class="vg-actions">
+        <button type="button" class="vg-btn-quiet" id="vg-res-list">Voir la liste</button>
+        <button type="button" class="btn-secondary" id="vg-res-new">Nouvelle grille</button>
+        <button type="button" class="btn-primary" id="vg-res-redo"></button>
+      </div>
     </div>
 
   </section>
@@ -7388,7 +7607,7 @@ function switchTab(tabId) {
     }
   }
   if (tabId === 'verbes') {
-    vbUpdateNote();
+    vgOpenTab();
   }
   if (tabId === 'multi') {
     multiInit();
@@ -8462,6 +8681,335 @@ document.getElementById('vb-ref-back').addEventListener('click', vbBackToSetup);
 /* ── Init ── */
 vbLoadProgress();
 vbUpdateNote();
+
+/* ═══════════════════════════════════════════════════════════
+   ONGLET VERBES — liste + quiz grille
+   ───────────────────────────────────────────────────────────
+   Deuxième entrée vers les mêmes 40 verbes (VB_VERBS) que l'entraîneur du
+   chapitre 23 de la Grammaire, qui reste tel quel. Ici :
+     · Liste        — le tableau complet, avec une recherche ;
+     · Quiz grille  — l'infinitif est donné, on remplit toute la ligne
+                      (traduction, O.V.T. sg./pl., V.T.T., auxiliaire),
+                      puis la grille entière est corrigée d'un coup.
+   La progression est partagée avec l'entraîneur (vbProgress, clé
+   localStorage lazypo_verbs_progress) : une ligne entièrement juste
+   compte comme une réussite du verbe, sinon comme un échec.
+   Rien ne part au serveur, sauf la ligne du fil Multi (mode « verbes »).
+   Jamais de modale ni de confirm() : quiz.html tourne en iframe.
+═══════════════════════════════════════════════════════════ */
+const VG_FIELDS = [
+  { key: 'trad',   label: 'Traduction',         kind: 'fr'  },
+  { key: 'ovt',    label: 'O.V.T. sg.',         kind: 'nl'  },
+  { key: 'ovt_pl', label: 'O.V.T. pl.',         kind: 'nl'  },
+  { key: 'vtt',    label: 'V.T.T. (participe)', kind: 'nl'  },
+  { key: 'aux',    label: 'Auxiliaire',         kind: 'aux' },
+];
+const VG_WEAK_BELOW = 0.8;       // sous 80 % de réussite, un verbe est « à retravailler »
+
+let vgView      = 'list';        // 'list' | 'quiz'
+let vgPhase     = 'fill';        // 'fill' | 'result'   (dans la vue quiz)
+let vgCount     = 5;
+let vgPick      = 'random';      // 'random' | 'weak'
+let vgRows      = [];            // verbes de la grille en cours
+let vgRedo      = false;         // grille de rattrapage (les verbes ratés)
+let vgResult    = null;          // { rows:[{verb, cells, right}], … } après correction
+let vgStartedAt = 0;             // première case touchée → durée de la grille
+let vgArmedAt   = 0;             // « clique encore » avant de jeter une grille entamée
+
+function vgEl(id) { return document.getElementById(id); }
+function vgFold(s) {             // minuscules, sans accents — pour la recherche
+  return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+function vgNl(s) { return (s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function vgRate(v) {
+  const p = vbProgress[v.id];
+  return p && p.attempts ? p.correct / p.attempts : null;
+}
+
+/* ── Liste ── */
+function vgRenderList() {
+  const q = vgFold(vgEl('vg-search-input').value.trim());
+  const verbs = q
+    ? VB_VERBS.filter(v => vgFold([v.infinitief, v.trad, v.ott, v.ovt, v.ovt_pl, v.vtt].join(' ')).includes(q))
+    : VB_VERBS;
+  vgEl('vg-list-rows').innerHTML = verbs.map(v => `
+    <div class="vg-row vg-cols-list" role="row">
+      <span class="vg-inf" role="cell">${escHtml(v.infinitief)}</span>
+      <span class="vg-trad" role="cell">${escHtml(v.trad)}</span>
+      <span class="vg-ott" role="cell">${escHtml(v.ott)}</span>
+      <span class="vg-ovt" role="cell">${escHtml(v.ovt)}</span>
+      <span class="vg-ovtpl" role="cell">${escHtml(v.ovt_pl)}</span>
+      <span class="vg-vtt" role="cell">${escHtml(v.vtt)}</span>
+      <span class="vg-aux" role="cell">${escHtml(v.aux)}</span>
+    </div>`).join('');
+  const empty = vgEl('vg-list-empty');
+  empty.hidden = verbs.length > 0;
+  if (!verbs.length) empty.textContent = `Aucun verbe ne correspond à « ${vgEl('vg-search-input').value.trim()} ».`;
+  vgEl('vg-count').textContent = `${verbs.length} sur ${VB_VERBS.length} verbes`;
+}
+
+/* ── Choix des verbes d'une grille ── */
+function vgSplitByNeed() {
+  const weak = [], fresh = [], solid = [];
+  VB_VERBS.forEach(v => {
+    const r = vgRate(v);
+    (r === null ? fresh : r < VG_WEAK_BELOW ? weak : solid).push(v);
+  });
+  return { weak, fresh, solid };
+}
+function vgPickVerbs() {
+  if (vgPick !== 'weak') return vbShuffle(VB_VERBS.slice()).slice(0, vgCount);
+  /* Les plus faibles d'abord, puis les jamais testés, puis le reste. */
+  const { weak, fresh, solid } = vgSplitByNeed();
+  vbShuffle(weak).sort((a, b) => vgRate(a) - vgRate(b));
+  const chosen = weak.concat(vbShuffle(fresh), vbShuffle(solid)).slice(0, vgCount);
+  return vbShuffle(chosen);
+}
+function vgPickNote() {
+  if (vgRedo) {
+    const n = vgRows.length;
+    return n > 1 ? `Rattrapage : les ${n} verbes ratés de la grille précédente.`
+                 : 'Rattrapage : le verbe raté de la grille précédente.';
+  }
+  if (vgPick !== 'weak') return '';
+  const { weak, fresh } = vgSplitByNeed();
+  const n = weak.length;
+  if (!n) {
+    return fresh.length
+      ? 'Aucun verbe raté pour l\'instant : la grille prend d\'abord les verbes jamais testés.'
+      : 'Aucun verbe sous 80 % de réussite : la grille est tirée au hasard.';
+  }
+  const head = `${n} verbe${n > 1 ? 's' : ''} sous 80 % de réussite`;
+  if (n >= vgCount) return n > vgCount ? `${head} : la grille prend les ${vgCount} plus faibles.` : `${head} : ils sont tous dans la grille.`;
+  return `${head}, complété${n > 1 ? 's' : ''} par ${fresh.length ? 'des verbes jamais testés' : 'd\'autres verbes'}.`;
+}
+
+/* ── Grille à remplir ── */
+function vgRenderGrid() {
+  vgEl('vg-grid-rows').innerHTML = vgRows.map(v => {
+    const inf = escHtml(v.infinitief);
+    const cells = VG_FIELDS.map(f => {
+      const lbl = `<span class="vg-cell-lbl" aria-hidden="true">${f.label}</span>`;
+      const aria = `aria-label="${f.label} de ${inf}"`;
+      if (f.kind === 'aux') {
+        return `<label class="vg-cell">${lbl}<select class="vg-input" data-f="aux" ${aria}>
+          <option value="">—</option><option value="hebben">hebben</option><option value="zijn">zijn</option>
+        </select></label>`;
+      }
+      return `<label class="vg-cell${f.key === 'trad' ? ' wide' : ''}">${lbl}<input class="vg-input${f.kind === 'nl' ? ' mono' : ''}" type="text" data-f="${f.key}" ${aria}
+        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`;
+    }).join('');
+    return `<div class="vg-row vg-cols-quiz"><span class="vg-inf">${inf}</span>${cells}</div>`;
+  }).join('');
+}
+function vgInputs() { return [...document.querySelectorAll('#vg-grid-rows .vg-input')]; }
+function vgFilledCount() { return vgInputs().filter(el => el.value.trim()).length; }
+function vgUpdateFilled() {
+  vgEl('vg-filled').textContent = `${vgFilledCount()} / ${vgRows.length * VG_FIELDS.length} cases remplies`;
+}
+function vgRenderSettings() {
+  vgEl('vg-settings').hidden = vgRedo;
+  document.querySelectorAll('#vg-count-pills .qz-pill').forEach(b => {
+    const on = +b.dataset.n === vgCount;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+  });
+  document.querySelectorAll('#vg-pick-pills .qz-pill').forEach(b => {
+    const on = b.dataset.pick === vgPick;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+  });
+  const note = vgPickNote();
+  vgEl('vg-note').hidden = !note;
+  vgEl('vg-note').textContent = note;
+}
+function vgNewGrid(verbs, focusFirst) {
+  vgRedo      = Array.isArray(verbs) && verbs.length > 0;
+  vgRows      = vgRedo ? vbShuffle(verbs.slice()) : vgPickVerbs();
+  vgPhase     = 'fill';
+  vgResult    = null;
+  vgStartedAt = 0;
+  vgArmedAt   = 0;
+  vgRenderSettings();
+  vgRenderGrid();
+  vgUpdateFilled();
+  vgRender();
+  /* Pas de focus automatique au doigt : il ferait surgir le clavier. */
+  if (focusFirst && window.matchMedia('(pointer: fine)').matches) {
+    vgInputs()[0]?.focus({ preventScroll: true });
+  }
+}
+/* Une grille entamée ne se jette pas sur un seul clic (et jamais par confirm()). */
+function vgCanDiscard() {
+  if (vgPhase !== 'fill' || !vgFilledCount()) return true;
+  if (Date.now() - vgArmedAt < 5000) { vgArmedAt = 0; return true; }
+  vgArmedAt = Date.now();
+  showToast('Grille entamée — clique encore une fois pour l\'abandonner');
+  return false;
+}
+
+/* ── Correction ── */
+function vgCellOk(v, key, given) {
+  if (!given) return false;                                  // case vide = erreur
+  if (key === 'aux') return given === v.aux;
+  if (key === 'trad') {
+    /* « conduire / rouler » : une seule des deux suffit, les deux sont admises. */
+    const alts  = v.trad.split('/').map(normalizeAnswer).filter(Boolean);
+    const parts = given.split(/[\/,;]/).map(normalizeAnswer).filter(Boolean);
+    return parts.length > 0 && parts.every(p => alts.includes(p));
+  }
+  let g = vgNl(given);
+  /* « is gegaan », « heeft gehad » : l'auxiliaire a sa propre colonne. */
+  if (key === 'vtt') g = g.replace(/^(is|heeft|ben|heb|zijn|hebben) (?=\S)/, '');
+  return v[key].split('/').map(vgNl).includes(g);
+}
+function vgCheck() {
+  if (vgPhase !== 'fill' || !vgRows.length) return;
+  const rowEls = [...document.querySelectorAll('#vg-grid-rows .vg-row')];
+  if (!vgFilledCount()) { showToast('Remplis au moins une case avant de vérifier'); return; }
+
+  const rows = vgRows.map((v, i) => {
+    const cells = VG_FIELDS.map(f => {
+      const given = (rowEls[i].querySelector(`[data-f="${f.key}"]`).value || '').trim();
+      return { key: f.key, given, ok: vgCellOk(v, f.key, given), right: v[f.key] };
+    });
+    return { verb: v, cells, right: cells.filter(c => c.ok).length };
+  });
+  const perCell   = VG_FIELDS.length;
+  const cellsOk   = rows.reduce((n, r) => n + r.right, 0);
+  const cellsAll  = rows.length * perCell;
+  const missed    = rows.filter(r => r.right < perCell).map(r => r.verb);
+  vgResult = { rows, cellsOk, cellsAll, missed };
+  vgPhase  = 'result';
+
+  rows.forEach(r => vbRecord(r.verb.id, r.right === perCell));
+  /* Le rattrapage reste entre soi : il ne repasse pas dans le fil Multi. */
+  if (!vgRedo) {
+    const sec = vgStartedAt ? Math.round((Date.now() - vgStartedAt) / 1000) : 0;
+    postMultiSession(cellsOk, cellsAll, sec, 'verbes', 'grille', 'auto');
+  }
+  vgRenderResult();
+  vgRender();
+  vgEl('vg-title').scrollIntoView({ block: 'nearest' });
+}
+function vgRenderResult() {
+  const r = vgResult;
+  if (!r) return;
+  const perCell = VG_FIELDS.length;
+  const n       = r.rows.length;
+  const perfect = n - r.missed.length;
+  const pct     = Math.round((r.cellsOk / r.cellsAll) * 100);
+  const m       = r.missed.length;
+  const names   = r.missed.slice(0, 6).map(v => v.infinitief).join(', ') + (m > 6 ? `… et ${m - 6} autres` : '');
+
+  vgEl('vg-stats').innerHTML = `
+    <div class="vg-stat">
+      <span class="vg-stat-num">${r.cellsOk} / ${r.cellsAll}</span>
+      <span class="vg-stat-lbl">case${r.cellsAll > 1 ? 's justes' : ' juste'} — ${pct} %</span>
+    </div>
+    <div class="vg-stat">
+      <span class="vg-stat-num good">${perfect} / ${n}</span>
+      <span class="vg-stat-lbl">verbe${n > 1 ? 's' : ''} sans aucune faute</span>
+    </div>
+    <div class="vg-stat">
+      <span class="vg-stat-num ${m ? 'warn' : 'good'}">${m}</span>
+      <span class="vg-stat-lbl">${m ? `verbe${m > 1 ? 's' : ''} à retravailler : ${escHtml(names)}` : 'verbe à retravailler — toute la grille est juste'}</span>
+    </div>`;
+
+  vgEl('vg-result-rows').innerHTML = r.rows.map(row => {
+    const cells = row.cells.map((c, k) => {
+      const f   = VG_FIELDS[k];
+      const lbl = `<span class="vg-cell-lbl" aria-hidden="true">${f.label}</span>`;
+      const cls = `vg-cell${f.kind === 'nl' ? '' : ' sans'}${f.key === 'trad' ? ' wide' : ''}`;
+      const body = c.ok
+        ? `<span class="vg-sr">${f.label}, juste : </span><span class="vg-ok">${escHtml(c.given)}</span>`
+        : `<span class="vg-sr">${f.label}, faux : </span><span class="vg-bad${c.given ? '' : ' blank'}">${c.given ? escHtml(c.given) : '—'}</span>` +
+          `<span class="vg-fix"><span class="vg-sr">réponse : </span>${escHtml(c.right)}</span>`;
+      return `<span class="${cls}">${lbl}${body}</span>`;
+    }).join('');
+    const ok = row.right === perCell;
+    return `<div class="vg-row vg-cols-result">
+      <span class="vg-inf">${escHtml(row.verb.infinitief)}</span>${cells}
+      <span class="vg-score${ok ? ' perfect' : ''}">${ok ? 'Parfait' : `${row.right} / ${perCell}`}</span>
+    </div>`;
+  }).join('');
+
+  const redo = vgEl('vg-res-redo');
+  redo.hidden = m === 0;
+  redo.textContent = m > 1 ? `Refaire les ${m} verbes ratés` : 'Refaire le verbe raté';
+  const fresh = vgEl('vg-res-new');
+  fresh.className = m === 0 ? 'btn-primary' : 'btn-secondary';
+}
+
+/* ── Affichage ── */
+function vgRender() {
+  const list   = vgView === 'list';
+  const result = !list && vgPhase === 'result';
+  vgEl('vg-list').hidden   = !list;
+  vgEl('vg-quiz').hidden   = list || result;
+  vgEl('vg-result').hidden = !result;
+  document.querySelectorAll('#view-verbes .vg-switch-btn').forEach(b => {
+    const on = b.dataset.vgView === vgView;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+  });
+  vgEl('vg-title').textContent = list ? 'Verbes irréguliers — néerlandais' : result ? 'Quiz grille — correction' : 'Quiz grille';
+  vgEl('vg-sub').textContent = list
+    ? 'Infinitif, O.T.T., O.V.T. (prétérit) et V.T.T. (participe passé) avec son auxiliaire.'
+    : result ? 'En rouge barré : ta réponse. Juste en dessous : la bonne forme.'
+             : 'Le verbe est donné en néerlandais : à toi de remplir le reste de la ligne.';
+}
+function vgSetView(view) {
+  vgView = view;
+  if (view === 'list') vgRenderList();
+  if (view === 'quiz' && !vgRows.length) { vgNewGrid(null, true); return; }
+  vgRender();
+}
+function vgOpenTab() {
+  if (vgView === 'list') vgRenderList();
+  vgRender();
+}
+
+/* ── Événements ── */
+document.querySelectorAll('#view-verbes .vg-switch-btn').forEach(b => {
+  b.addEventListener('click', () => { if (b.dataset.vgView !== vgView) vgSetView(b.dataset.vgView); });
+});
+vgEl('vg-search-input').addEventListener('input', vgRenderList);
+document.querySelectorAll('#vg-count-pills .qz-pill').forEach(b => {
+  b.addEventListener('click', () => {
+    const n = +b.dataset.n;
+    if (n === vgCount || !vgCanDiscard()) return;
+    vgCount = n;
+    vgNewGrid();
+  });
+});
+document.querySelectorAll('#vg-pick-pills .qz-pill').forEach(b => {
+  b.addEventListener('click', () => {
+    if (b.dataset.pick === vgPick || !vgCanDiscard()) return;
+    vgPick = b.dataset.pick;
+    vgNewGrid();
+  });
+});
+vgEl('vg-grid-rows').addEventListener('input', () => {
+  if (!vgStartedAt) vgStartedAt = Date.now();
+  vgUpdateFilled();
+});
+vgEl('vg-grid-rows').addEventListener('change', vgUpdateFilled);
+vgEl('vg-grid-rows').addEventListener('keydown', e => {
+  e.stopPropagation();                         // les raccourcis du quiz ne s'appliquent pas ici
+  if (e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault();
+  const all  = vgInputs();
+  const next = all[all.indexOf(e.target) + 1];
+  (next || vgEl('vg-check')).focus();
+});
+vgEl('vg-search-input').addEventListener('keydown', e => e.stopPropagation());
+vgEl('vg-check').addEventListener('click', vgCheck);
+vgEl('vg-abandon').addEventListener('click', () => {
+  if (!vgCanDiscard()) return;
+  vgRows = []; vgRedo = false;
+  vgSetView('list');
+});
+vgEl('vg-res-list').addEventListener('click', () => vgSetView('list'));
+vgEl('vg-res-new').addEventListener('click', () => vgNewGrid(null, true));
+vgEl('vg-res-redo').addEventListener('click', () => { if (vgResult) vgNewGrid(vgResult.missed, true); });
 
 /* ═══════════════════════════════════════════════════════════
    XP & RANKING SYSTEM

@@ -27,7 +27,7 @@ Dépendances chargées par `quiz.html` : `session.js`, `demo.js`, `vocab_import_
 
 ## 2. Vue d'ensemble
 
-Le Knowledge Quiz est un entraîneur bilingue avec **6 onglets** dans `quiz.html` :
+Le Knowledge Quiz est un entraîneur bilingue avec **7 onglets** dans `quiz.html` :
 
 1. **🧠 Quiz** — **séance du jour** composée par le moteur d'apprentissage (parcours de chaque mot, un mot une seule fois par série, régulateur du nombre de nouveaux mots), ou **entraînement libre** réglé à la main (§4, §5).
 2. **📚 Vocabulary** — gestion du vocabulaire perso + mots système, import/export Excel.
@@ -35,8 +35,9 @@ Le Knowledge Quiz est un entraîneur bilingue avec **6 onglets** dans `quiz.html
 4. **🌍 Multi** — fil social, classement, Challenge Back, réactions.
 5. **📖 Grammaire** — 23 chapitres de grammaire NL : théorie + exercices notés (voir §12).
 6. **🗂️ Storycards** — textes courts à apprendre par cœur, un thème par carte : ajouter, relire en passant d'une carte à l'autre, modifier, supprimer (voir §12bis).
+7. **🔤 Verbes** — les 40 verbes irréguliers NL : la liste complète avec recherche, et un **quiz grille** où l'infinitif est donné et où l'on remplit toute la ligne (voir §12ter).
 
-Les **verbes irréguliers NL** ne sont plus un onglet : ils sont devenus le chapitre 23 du module Grammaire (`isVerbesModule` → `grShowVerbesEmbed()`), qui réutilise l'entraîneur de conjugaison existant.
+Les **verbes irréguliers NL** ont deux entrées sur les mêmes données (`VB_VERBS`) et la même progression : l'onglet 🔤 Verbes ci-dessus, et le chapitre 23 du module Grammaire (`isVerbesModule` → `grShowVerbesEmbed()`), qui garde l'entraîneur de conjugaison forme par forme.
 
 Caractéristiques clés : répétition espacée à étapes (réception puis production), tableau de bord de pilotage (KPI), fil multijoueur avec Challenge Back, gamification XP + streak, classement all-time, import/export Excel, partage de vocabulaire entre utilisateurs, cours de grammaire noté.
 
@@ -110,7 +111,7 @@ Caractéristiques clés : répétition espacée à étapes (réception puis prod
 | Clé | Contenu |
 |-----|---------|
 | `lazypo_quiz_log` | Array `{date, words, correct, durationSec, kind}` — calcul de streak local (fallback 28 j si `xp_daily_log` indispo) ; la dernière séance ajuste la suivante (§5). |
-| `lazypo_verbs_progress` | Progression verbes NL `{verbId: {correct, attempts, …}}`. |
+| `lazypo_verbs_progress` | Progression verbes NL `{verbId: {correct, attempts, …}}` — partagée par l'entraîneur du ch. 23 (une tentative par forme demandée) et le quiz grille de l'onglet Verbes (une tentative par ligne, §12ter). |
 | `lazypo_new_intro` | `{date (locale), count}` — nouveaux mots introduits aujourd'hui sur cet appareil. Repli seulement : la base (`first_tested`, `quiz_answers`) compte tous les appareils. |
 | `lazypo_srs_settings` | Copie locale de `quiz_settings` — repli si la table n'existe pas. |
 | `lazypo_quiz_setup_mode` | `daily` ou `free` : dernier type de séance choisi. |
@@ -666,8 +667,8 @@ let vocabDirty = false      // mot corrigé/flaggé en review → recharger plus
 
 ```
 quiz.html (SPA, vanilla JS, CSS variables, sans framework)
- ├─ 6 onglets : Quiz | Vocab | Progress | Multi | Grammaire | Storycards
- │                                                └─ ch.23 → entraîneur verbes NL
+ ├─ 7 onglets : Quiz | Vocab | Progress | Multi | Grammaire | Storycards | Verbes
+ │                                                └─ ch.23 → entraîneur verbes NL  (mêmes VB_VERBS)
  ├─ État : vocab[], progress{}, grProgress{}, scCards[], session
  └─ Intégrations : Supabase, XLSX.js, Pravatar
         │
@@ -760,6 +761,49 @@ le thème « Presentation » et le texte pour se présenter. Pas de quiz, pas d'
   carte locale porte son `user_id` : deux comptes sur le même navigateur ne se mélangent pas.
   `scLoading` empêche deux chargements simultanés, qui doubleraient les cartes.
 
+---
+
+## 12ter. Onglet Verbes (liste + quiz grille)
+
+Onglet **🔤 Verbes** — les 40 verbes irréguliers néerlandais de `VB_VERBS`, les mêmes que
+l'entraîneur du chapitre 23 (§12), qui reste inchangé. Interface en français, deux vues
+(bascule **Liste | Quiz grille**), aucune table Supabase.
+
+**Liste** — le tableau complet : infinitif, traduction, O.T.T. (hij), O.V.T. sg., O.V.T. pl.,
+V.T.T. et auxiliaire. La recherche ignore les accents et porte aussi sur les formes
+conjuguées (« ging » retrouve *gaan*).
+
+**Quiz grille** — une feuille à remplir : l'infinitif est donné, cinq cases par verbe
+(traduction, O.V.T. sg., O.V.T. pl., V.T.T., auxiliaire `hebben` / `zijn`). L'O.T.T. est
+montré dans la liste mais n'est pas demandé.
+
+- Réglages : **5 / 10 / 20 / les 40** verbes ; **Au hasard** ou **À retravailler** — d'abord
+  les verbes sous 80 % de réussite (`VG_WEAK_BELOW`), du plus faible au moins faible, puis les
+  jamais testés, puis le reste. Un bandeau dit de quoi la grille est faite.
+- Entrée ou Tab passe à la case suivante. Toute la grille est corrigée d'un coup par
+  **Vérifier la grille** ; une case vide compte comme une erreur, une grille entièrement vide
+  n'est pas corrigée.
+- Tolérances (`vgCellOk()`) : casse et espaces ignorés pour le néerlandais ; un auxiliaire
+  écrit devant le participe est accepté (« is gegaan »), il a sa propre colonne ; la
+  traduction passe par `normalizeAnswer()` (accents, articles) et une seule des variantes
+  suffit (« conduire / rouler » → « rouler »).
+- **Correction** : trois compteurs (cases justes, verbes sans faute, verbes à retravailler),
+  puis la grille — juste en vert, ta réponse barrée en rouge avec la bonne forme dessous.
+  **Refaire les N verbes ratés** relance une grille de rattrapage avec ces seuls verbes.
+- **Progression** : `vbRecord(verbe, ligne entièrement juste)` — une tentative par ligne, dans
+  le même `vbProgress` / `lazypo_verbs_progress` que le chapitre 23 (qui, lui, compte une
+  tentative par forme). Les deux se cumulent.
+- **Fil Multi** : une grille corrigée publie une séance `mode: 'verbes'`, `lang: 'grille'`,
+  score = cases justes (`postMultiSession()`), donc compte pour la règle XP « Diversité modes ».
+  Une grille de rattrapage ne publie rien.
+- **Jamais de modale ni de `confirm()`** (iframe Jarvis) : changer un réglage ou abandonner une
+  grille entamée demande un second clic dans les 5 secondes (`vgCanDiscard()`), annoncé par un toast.
+- Sous 720 px, chaque verbe du quiz et de la correction devient une fiche (deux cases par
+  ligne) au lieu d'une ligne de tableau ; la liste, elle, défile horizontalement.
+- Code : bloc « ONGLET VERBES » de `quiz.html`, préfixe `vg` (`vgRenderList`, `vgPickVerbs`,
+  `vgNewGrid`, `vgCheck`, `vgRenderResult`), placé juste après le module `vb*` dont il
+  réutilise `VB_VERBS`, `vbProgress`, `vbRecord` et `vbShuffle`.
+
 ### Contraintes d'implémentation
 
 - **Jamais de modale ni de `confirm()`** — la page tourne en iframe chez Jarvis (§7bis). Le
@@ -825,6 +869,10 @@ Côté Worker : `frame-ancestors 'self' https://jarvis.ndashiz.be`, `X-Frame-Opt
 ## 14. Historique git (thèmes principaux)
 
 Commits notables (récent → ancien) :
+
+**Onglet Verbes (décembre 2026)**
+
+- Onglet 🔤 Verbes : liste des 40 verbes irréguliers NL avec recherche, et quiz grille (infinitif donné, on remplit traduction, O.V.T. sg./pl., V.T.T. et auxiliaire) avec correction d'un coup et rattrapage des verbes ratés — progression partagée avec le chapitre 23, aucune table
 
 **Storycards (décembre 2026)**
 
