@@ -2528,11 +2528,11 @@ select.vg-input { cursor: pointer; }
 
 .vg-table { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
 .vg-table.live { border-color: #2563eb; }
-.vg-table-inner { min-width: 820px; }
+.vg-table-inner { min-width: 900px; }
 .vg-row { display: grid; gap: 10px; align-items: center; padding: 12px 18px; border-bottom: 1px solid #1f1f1f; font-family: 'DM Mono', monospace; font-size: 14px; }
 .vg-row:last-child { border-bottom: none; }
 .vg-row.head { padding: 13px 18px; border-bottom: 1px solid var(--border2); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--vg-muted); }
-.vg-cols-list   { grid-template-columns: 1.15fr 1.5fr 1fr 1fr 1fr 1.2fr .95fr 32px; }
+.vg-cols-list   { grid-template-columns: 1.15fr 1.4fr .9fr .9fr .9fr 1.1fr .9fr 78px 70px; }
 .vg-cols-quiz   { grid-template-columns: 1fr 1.4fr 1fr 1fr 1.2fr 1fr; }
 .vg-cols-result { grid-template-columns: 1fr 1.3fr 1fr 1fr 1.2fr 1fr .8fr; align-items: start; line-height: 1.5; }
 .vg-row.head.vg-cols-result { align-items: center; }
@@ -2552,6 +2552,43 @@ select.vg-input { cursor: pointer; }
 .vg-tools-right .vg-count { padding-bottom: 0; }
 .vg-tools-right .vg-btn-quiet { min-height: 44px; }
 .vg-btn-quiet[aria-pressed="true"] { color: var(--text); background: var(--surface2); border-color: var(--accent); }
+
+/* Liste : mêmes repères que le vocabulaire — taux de réussite, tri, niveaux, drapeau */
+.vg-kpis { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.vg-kpi { flex: 1 1 150px; display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.vg-kpi-num { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.vg-kpi-num.good { color: #86efac; }
+.vg-kpi-num.warn { color: #fcd34d; }
+.vg-kpi-lbl { font-size: 12px; color: var(--vg-soft); }
+.vg-filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.vg-filters .qz-pill { min-height: 34px; color: var(--vg-muted); }
+.vg-filters .qz-pill.active { color: var(--text); }
+.vg-sort-pills { display: none; }
+.vg-sort {
+  display: inline-flex; align-items: center; padding: 0; background: none; border: none; cursor: pointer;
+  color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; border-radius: 4px;
+}
+.vg-sort:hover, .vg-sort.sorted { color: var(--text); }
+.vg-sort:hover .sort-icon { opacity: .6; }
+.vg-sort:focus-visible, .vg-flag:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vg-rate .rate-wrap { max-width: 70px; }
+.vg-rate .rate-bar-bg { min-width: 0; }
+.vg-row.flagged { background: rgba(245,158,11,.08); box-shadow: inset 3px 0 0 var(--warning); }
+.vg-acts { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.vg-flag {
+  display: grid; place-items: center; width: 32px; height: 32px; background: none;
+  border: 1px solid transparent; border-radius: 7px; font-size: 13px; cursor: pointer; opacity: .4;
+  transition: opacity .15s, background .15s;
+}
+.vg-flag:hover { opacity: 1; }
+.vg-flag[aria-pressed="true"] { opacity: 1; background: rgba(245,158,11,.14); }
+.vg-res-side { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-family: 'DM Sans', sans-serif; }
+.vg-res-rate { font-size: 12px; color: var(--vg-soft); }
+.vg-due { display: block; margin-top: 3px; font-family: 'DM Sans', sans-serif; font-size: 11px; color: var(--vg-muted); white-space: nowrap; }
+.vg-due.now { color: #fcd34d; font-weight: 600; }
+.vg-res-side .vg-due { margin-top: 0; font-size: 12px; }
+.vg-cols-quiz .vg-inf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.vg-new { display: inline-block; padding: 2px 7px; border-radius: 999px; background: rgba(59,130,246,.14); border: 1px solid rgba(59,130,246,.35); color: #bfdbfe; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; vertical-align: middle; }
 
 /* Liste : un verbe se déplie sur ses phrases d'exemple, ✕ le retire de la liste */
 .vg-inf-btn {
@@ -2628,7 +2665,12 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
   #view-verbes .vg-row.head { display: none; }
   .vg-cols-list { grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 14px; align-items: start; }
   .vg-cols-list .vg-inf { grid-row: 1; grid-column: 1 / 3; font-size: 17px; }
-  .vg-cols-list .vg-del-cell { grid-row: 1; grid-column: 3; justify-self: end; }
+  .vg-cols-list .vg-acts { grid-row: 1; grid-column: 3; justify-self: end; }
+  .vg-cols-list .vg-rate { grid-column: 1 / -1; }
+  .vg-rate .rate-wrap { max-width: 140px; }
+  .vg-flag { width: 40px; height: 40px; }
+  .vg-sort-pills { display: flex; }
+  .vg-res-side { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
   .vg-cols-list .vg-trad { grid-column: 1 / -1; font-size: 14px; }
   .vg-cols-list .vg-vtt { grid-column: 1 / 3; }
   .vg-cols-list [data-l]::before {
@@ -2642,7 +2684,6 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
   .vg-cols-quiz, .vg-cols-result { grid-template-columns: 1fr 1fr; gap: 12px 10px; padding: 16px 14px; }
   .vg-cols-quiz .vg-inf, .vg-cols-result .vg-inf { grid-column: 1 / -1; font-size: 19px; }
   .vg-cols-quiz .vg-cell.wide, .vg-cols-result .vg-cell.wide { grid-column: 1 / -1; }
-  .vg-cols-result .vg-score { grid-column: 1 / -1; }
   .vg-cell-lbl { display: block; }
   .vg-input { font-size: 16px; }                 /* iOS zoome sous 16px */
   .vg-foot { flex-direction: column; align-items: stretch; }
@@ -3750,6 +3791,7 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
 
     <!-- ── Liste ── -->
     <div id="vg-list">
+      <div class="vg-kpis" id="vg-kpis"></div>
       <div class="vg-tools">
         <div class="vg-search">
           <label class="vg-lbl" for="vg-search-input">Chercher</label>
@@ -3760,23 +3802,42 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
           <span class="vg-count" id="vg-count" aria-live="polite"></span>
         </div>
       </div>
+      <div class="vg-filters">
+        <div class="qz-pill-group" id="vg-level-pills" role="group" aria-label="Filtrer par niveau de réussite">
+          <button type="button" class="qz-pill active" data-level="all" aria-pressed="true">Tous niveaux</button>
+          <button type="button" class="qz-pill" data-level="beginner" aria-pressed="false" title="Jamais testé ou moins de 50 % de réussite">Débutant</button>
+          <button type="button" class="qz-pill" data-level="intermediate" aria-pressed="false" title="De 50 à 79 % de réussite">Intermédiaire</button>
+          <button type="button" class="qz-pill" data-level="advanced" aria-pressed="false" title="80 % de réussite ou plus">Avancé</button>
+        </div>
+        <div class="qz-pill-group" id="vg-flag-pills" role="group" aria-label="Filtrer par statut">
+          <button type="button" class="qz-pill active" data-flagf="all" aria-pressed="true">Tous</button>
+          <button type="button" class="qz-pill" data-flagf="due" aria-pressed="false" title="Révision due aujourd'hui">⏰ À revoir</button>
+          <button type="button" class="qz-pill" data-flagf="flagged" aria-pressed="false">🚩 Étudier plus tard</button>
+        </div>
+        <div class="qz-pill-group vg-sort-pills" id="vg-sort-pills" role="group" aria-label="Trier la liste">
+          <button type="button" class="qz-pill active" data-sortp="inf:asc" aria-pressed="true">A → Z</button>
+          <button type="button" class="qz-pill" data-sortp="rate:asc" aria-pressed="false">Les plus faibles</button>
+          <button type="button" class="qz-pill" data-sortp="rate:desc" aria-pressed="false">Les plus forts</button>
+        </div>
+      </div>
       <div class="vg-table">
         <div class="vg-table-inner" role="table" aria-label="Verbes irréguliers néerlandais">
-          <div class="vg-row head vg-cols-list" role="row">
-            <span role="columnheader">Infinitif</span>
-            <span role="columnheader">Traduction</span>
+          <div class="vg-row head vg-cols-list" role="row" id="vg-list-head">
+            <span role="columnheader" data-col="inf"><button type="button" class="vg-sort" data-sort="inf">Infinitif<span class="sort-icon"></span></button></span>
+            <span role="columnheader" data-col="trad"><button type="button" class="vg-sort" data-sort="trad">Traduction<span class="sort-icon"></span></button></span>
             <span role="columnheader">O.T.T. (hij)</span>
             <span role="columnheader">O.V.T. sg.</span>
             <span role="columnheader">O.V.T. pl.</span>
             <span role="columnheader">V.T.T. (participe)</span>
             <span role="columnheader">Aux.</span>
-            <span role="columnheader"><span class="vg-sr">Supprimer</span></span>
+            <span role="columnheader" data-col="rate"><button type="button" class="vg-sort" data-sort="rate">Réussite<span class="sort-icon"></span></button></span>
+            <span role="columnheader"><span class="vg-sr">Actions</span></span>
           </div>
           <div id="vg-list-rows" role="rowgroup"></div>
           <p class="vg-empty" id="vg-list-empty" hidden></p>
         </div>
       </div>
-      <p class="vg-hint">Clique sur un verbe pour voir ses phrases d'exemple. ✕ le supprime de ta liste et des quiz ; il reste restaurable.</p>
+      <p class="vg-hint">Clique sur un verbe pour voir ses phrases d'exemple. 🚩 le range dans « Étudier plus tard ». ✕ le supprime de ta liste et des quiz ; il reste restaurable.</p>
       <div class="vg-removed" id="vg-removed" hidden>
         <div class="vg-removed-bar">
           <span id="vg-removed-count"></span>
@@ -3804,8 +3865,10 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
         <div class="vg-setting">
           <span class="vg-lbl" id="vg-pick-lbl">Quels verbes</span>
           <div class="qz-pill-group" id="vg-pick-pills" role="group" aria-labelledby="vg-pick-lbl">
-            <button type="button" class="qz-pill active" data-pick="random" aria-pressed="true">Au hasard</button>
-            <button type="button" class="qz-pill"        data-pick="weak"   aria-pressed="false">À retravailler</button>
+            <button type="button" class="qz-pill active" data-pick="daily"  aria-pressed="true" title="Les révisions dues aujourd'hui, plus quelques nouveaux verbes">Séance du jour</button>
+            <button type="button" class="qz-pill"        data-pick="random" aria-pressed="false">Au hasard</button>
+            <button type="button" class="qz-pill"        data-pick="weak"   aria-pressed="false" title="Jamais testés ou moins de 60 % de réussite">À retravailler</button>
+            <button type="button" class="qz-pill"        data-pick="flagged" aria-pressed="false">🚩 Étudier plus tard</button>
           </div>
         </div>
       </div>
@@ -8637,10 +8700,102 @@ function vbSaveProgress() {
   localStorage.setItem('lazypo_verbs_progress', JSON.stringify(vbProgress));
 }
 function vbRecord(verbId, correct) {
-  if (!vbProgress[verbId]) vbProgress[verbId] = { attempts: 0, correct: 0 };
-  vbProgress[verbId].attempts++;
-  if (correct) vbProgress[verbId].correct++;
+  const p = vbProgress[verbId] || (vbProgress[verbId] = { attempts: 0, correct: 0 });
+  p.attempts++;
+  if (correct) p.correct++;
+  /* Comme le vocabulaire : les 10 dernières réponses, pour un taux qui suit les progrès. */
+  p.recent = (Array.isArray(p.recent) ? p.recent : []).concat(correct ? 1 : 0).slice(-10);
   vbSaveProgress();
+}
+/* Taux de réussite d'un verbe, même calcul que les mots (srsRate) : fenêtre
+   glissante dès 3 réponses, sinon le taux depuis le début. null = jamais testé. */
+function vbRate(verbId) {
+  const r = srsRate(vbProgress[verbId]);
+  return r < 0 ? null : r;
+}
+
+/* ── Répétition espacée des verbes ──
+   Même moteur que les mots (srsNext, srsComposeDaily, srsIsDue), sans la
+   direction : un verbe passe de « nouveau » à « apprentissage » (revu le
+   lendemain) puis en révision à intervalles croissants ; il est acquis à
+   21 jours. Seul le quiz grille fait avancer ce calendrier (une ligne = le
+   verbe entier) ; l'entraîneur du ch. 23 ne nourrit que le taux de réussite. */
+const VB_NEW_PER_DAY = 5;        // nouveaux verbes par jour : une ligne vaut cinq réponses
+
+/* État d'un verbe vu par le moteur. Un verbe déjà travaillé mais jamais planifié
+   (entraîneur du ch. 23, progression d'avant la séance du jour) est dû tout de
+   suite, en apprentissage : il entre dans le calendrier à sa première grille. */
+function vbSrsState(verbId, now) {
+  const p = vbProgress[verbId];
+  if (!p || !p.attempts) return null;
+  if (p.last_tested) return p;
+  return { ...p, stage: 'learn', interval_days: 1, last_tested: new Date(now - DAY_MS).toISOString() };
+}
+/* « Dû » se lit au jour près : ce qui tombe aujourd'hui, même ce soir, est à revoir dès ce matin. */
+function vbDueHorizon(now) { return localMidnight(now) + DAY_MS - 1; }
+function vbIsDue(verbId, now) { return srsIsDue(vbSrsState(verbId, now), vbDueHorizon(now)); }
+/* Jours avant la prochaine révision : 0 = aujourd'hui (ou en retard), null = jamais travaillé. */
+function vbDueInDays(verbId, now) {
+  const p = vbSrsState(verbId, now);
+  if (!p) return null;
+  const dueAt = new Date(p.last_tested).getTime() + Math.max(1, p.interval_days || 1) * DAY_MS;
+  return Math.max(0, Math.floor((dueAt - localMidnight(now)) / DAY_MS));
+}
+function vbDueText(days) {
+  return days === null ? '' : days === 0 ? 'à revoir' : days === 1 ? 'demain' : `dans ${days} j`;
+}
+function vbNewToday() {
+  const midnight = localMidnight();
+  return Object.values(vbProgress).filter(p => p.first_tested && new Date(p.first_tested).getTime() >= midnight).length;
+}
+/* Une ligne de grille corrigée : le taux de réussite toujours, le calendrier une
+   fois par jour — la première grille du jour compte, les suivantes (rattrapage,
+   entraînement libre) ne déplacent plus la prochaine révision. */
+function vbGridRecord(verbId, perfect) {
+  const now    = Date.now();
+  const before = vbSrsState(verbId, now);
+  const stored = vbProgress[verbId];
+  const doneToday = !!(stored && stored.last_tested && new Date(stored.last_tested).getTime() >= localMidnight(now));
+  vbRecord(verbId, perfect);
+  if (doneToday) return false;
+  const { state } = srsNext(before, perfect ? GRADE.GOOD : GRADE.AGAIN, now);
+  const p = vbProgress[verbId];
+  p.stage         = state.stage === 'recv' ? 'prod' : state.stage;   // pas de sens de traduction : la révision est toujours « production »
+  p.interval_days = state.interval_days;
+  p.ease_factor   = state.ease_factor;
+  p.lapses        = state.lapses;
+  p.last_tested   = state.last_tested;
+  if (state.first_tested) p.first_tested = state.first_tested;
+  vbSaveProgress();
+  return true;
+}
+/* Séance du jour : srsComposeDaily sur les verbes. Nouveaux verbes : les 🚩
+   d'abord, puis l'ordre de VB_VERBS (les plus courants en tête). */
+function vbDailyPlan(size) {
+  const now = Date.now();
+  const progress = {};
+  const words = vbPlayable().map(v => {
+    const st = vbSrsState(v.id, now);
+    if (st) progress[v.id] = st;
+    return { id: v.id, verb: v, source_word: v.infinitief, language_pair: 'NL',
+             is_system: !vbFlagged.has(v.id), created_at: new Date(VB_VERBS.indexOf(v) * 1000).toISOString() };
+  });
+  return srsComposeDaily({ words, progress, now: vbDueHorizon(now), size, budgetLeft: VB_NEW_PER_DAY - vbNewToday() });
+}
+
+/* 🚩 « Étudier plus tard » pour les verbes — par navigateur, comme la progression. */
+const VB_FLAG_KEY = 'lazypo_verbs_flagged';
+let vbFlagged = new Set();
+function vbLoadFlagged() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(VB_FLAG_KEY) || '[]');
+    vbFlagged = new Set(Array.isArray(ids) ? ids : []);
+  } catch { vbFlagged = new Set(); }
+}
+function vbToggleFlag(verbId) {
+  if (!vbFlagged.delete(verbId)) vbFlagged.add(verbId);
+  try { localStorage.setItem(VB_FLAG_KEY, JSON.stringify([...vbFlagged])); } catch { /* quota */ }
+  return vbFlagged.has(verbId);
 }
 
 function vbShuffle(a) {
@@ -9026,6 +9181,7 @@ document.getElementById('vb-ref-back').addEventListener('click', vbBackToSetup);
 /* ── Init ── */
 vbLoadProgress();
 vbLoadHidden();
+vbLoadFlagged();
 vbUpdateNote();
 
 /* ═══════════════════════════════════════════════════════════
@@ -9050,12 +9206,14 @@ const VG_FIELDS = [
   { key: 'vtt',    label: 'V.T.T. (participe)', kind: 'nl'  },
   { key: 'aux',    label: 'Auxiliaire',         kind: 'aux' },
 ];
-const VG_WEAK_BELOW = 0.8;       // sous 80 % de réussite, un verbe est « à retravailler »
+const VG_PRACTICE_BELOW = 0.6;   // « à retravailler » : jamais testé ou sous 60 %, comme « Needs practice » du vocabulaire
 
 let vgView      = 'list';        // 'list' | 'quiz'
 let vgPhase     = 'fill';        // 'fill' | 'result'   (dans la vue quiz)
 let vgCount     = 5;
-let vgPick      = 'random';      // 'random' | 'weak'
+let vgPick      = 'daily';       // 'daily' | 'random' | 'weak' | 'flagged'
+let vgDaily     = null;          // stats de la séance du jour composée (srsComposeDaily)
+let vgNewIds    = new Set();     // verbes découverts dans la grille en cours
 let vgRows      = [];            // verbes de la grille en cours
 let vgRedo      = false;         // grille de rattrapage (les verbes ratés)
 let vgResult    = null;          // { rows:[{verb, cells, right}], … } après correction
@@ -9067,9 +9225,31 @@ function vgFold(s) {             // minuscules, sans accents — pour la recherc
   return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 function vgNl(s) { return (s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-function vgRate(v) {
-  const p = vbProgress[v.id];
-  return p && p.attempts ? p.correct / p.attempts : null;
+function vgRate(v) { return vbRate(v.id); }
+/* Cellule « réussite » : même rendu que la liste de vocabulaire (taux + barre). */
+function vgRateHtml(v) {
+  const r = vgRate(v);
+  if (r === null) return '<span class="rate-none" title="Jamais testé">—</span>';
+  const p   = vbProgress[v.id];
+  const pct = Math.round(r * 100);
+  const cls = pct >= 80 ? 'rate-good' : pct >= 50 ? 'rate-mid' : 'rate-bad';
+  const clr = pct >= 80 ? '#22c55e' : pct >= 50 ? '#f59e0b' : '#ef4444';
+  const tip = `${p.correct} réussite${p.correct > 1 ? 's' : ''} sur ${p.attempts} essai${p.attempts > 1 ? 's' : ''}`;
+  return `<div class="rate-wrap" title="${tip}"><span class="${cls}">${pct}%</span>` +
+         `<div class="rate-bar-bg"><div class="rate-bar-fill" style="width:${pct}%;background:${clr}"></div></div></div>` + vgDueHtml(v);
+}
+/* Prochaine révision : « à revoir », « demain », « dans 8 j ». */
+function vgDueHtml(v, prefix) {
+  const d = vbDueInDays(v.id, Date.now());
+  if (d === null) return '';
+  const acquired = srsIsAcquired(vbProgress[v.id]);
+  const txt = d === 0 ? 'à revoir' : `${prefix || ''}${vbDueText(d)}`;
+  return `<span class="vg-due${d === 0 ? ' now' : ''}" title="${d === 0 ? 'Révision due aujourd\'hui' : 'Prochaine révision'}${acquired ? ' — verbe acquis' : ''}">${acquired && d ? '✓ ' : ''}${txt}</span>`;
+}
+function vgFlagBtn(v) {
+  const on = vbFlagged.has(v.id);
+  return `<button type="button" class="vg-flag" data-flag="${escHtml(v.id)}" aria-pressed="${on}" ` +
+         `aria-label="${STUDY_LATER} : ${escHtml(v.infinitief)}" title="${on ? `Dans « ${STUDY_LATER} » — cliquer pour l'en retirer` : `Ajouter à « ${STUDY_LATER} »`}">🚩</button>`;
 }
 
 /* ── Liste ──
@@ -9078,6 +9258,10 @@ function vgRate(v) {
 const VG_EX_FORMS = [['infinitief', 'Infinitif'], ['ovt', 'O.V.T.'], ['vtt', 'V.T.T.']];
 const vgExOpen     = new Set();  // verbes dont les exemples sont dépliés
 let vgExAll        = false;      // dernier état du bouton « Afficher les exemples »
+let vgLevel        = 'all';      // 'all' | 'beginner' | 'intermediate' | 'advanced'
+let vgFlagFilter   = 'all';      // 'all' | 'due' | 'flagged'
+let vgSortCol      = 'inf';      // 'inf' | 'trad' | 'rate'
+let vgSortDir      = 'asc';
 let vgRemovedOpen  = false;      // panneau des verbes supprimés déplié
 let vgRestoreArmed = 0;          // « clique encore » avant de tout restaurer
 
@@ -9097,19 +9281,64 @@ function vgExHtml(v, keys) {
     .map(([k, lbl]) => `<li><span class="vg-ex-lbl">${lbl}</span><span lang="nl">${vgExSentence(v, k)}</span></li>`)
     .join('');
 }
+/* Tri au clic sur l'en-tête, comme la liste de vocabulaire : les verbes
+   jamais testés restent en bas quel que soit le sens du tri par réussite. */
+function vgSortList(list) {
+  const dir = vgSortDir === 'asc' ? 1 : -1;
+  if (vgSortCol === 'rate') {
+    return list.sort((x, y) => {
+      const rx = vgRate(x), ry = vgRate(y);
+      if (rx === null || ry === null) return rx === ry ? x.infinitief.localeCompare(y.infinitief, 'nl') : (rx === null ? 1 : -1);
+      return (rx - ry) * dir || x.infinitief.localeCompare(y.infinitief, 'nl');
+    });
+  }
+  if (vgSortCol === 'trad') return list.sort((x, y) => x.trad.localeCompare(y.trad, 'fr') * dir);
+  return list.sort((x, y) => x.infinitief.localeCompare(y.infinitief, 'nl') * dir);
+}
+function vgSetSort(col, dir) {
+  if (dir) { vgSortCol = col; vgSortDir = dir; }
+  else if (vgSortCol === col) vgSortDir = vgSortDir === 'asc' ? 'desc' : 'asc';
+  else { vgSortCol = col; vgSortDir = col === 'rate' ? 'desc' : 'asc'; }   // un taux se lit d'abord du plus grand au plus petit
+  vgRenderList();
+}
+function vgInLevel(v) {
+  if (vgLevel === 'all') return true;
+  const r = vgRate(v);
+  if (vgLevel === 'beginner')     return r === null || r < 0.5;
+  if (vgLevel === 'intermediate') return r !== null && r >= 0.5 && r < 0.8;
+  return r !== null && r >= 0.8;
+}
+function vgRenderKpis() {
+  const verbs    = vbPlayable();
+  const tested   = verbs.filter(v => vgRate(v) !== null);
+  const mastered = tested.filter(v => vbProgress[v.id].attempts >= 3 && vgRate(v) >= 0.8).length;
+  const needs    = tested.filter(v => vgRate(v) < VG_PRACTICE_BELOW).length;
+  const avg      = tested.length ? Math.round(tested.reduce((n, v) => n + vgRate(v), 0) / tested.length * 100) : null;
+  const avgCls   = avg === null ? '' : avg >= 80 ? ' good' : avg >= 50 ? ' warn' : '';
+  const now      = Date.now();
+  const due      = verbs.filter(v => vbIsDue(v.id, now)).length;
+  vgEl('vg-kpis').innerHTML = `
+    <div class="vg-kpi"><span class="vg-kpi-num${due ? ' warn' : ' good'}">${due}</span><span class="vg-kpi-lbl">à revoir aujourd'hui</span></div>
+    <div class="vg-kpi"><span class="vg-kpi-num">${tested.length} / ${verbs.length}</span><span class="vg-kpi-lbl">verbes testés</span></div>
+    <div class="vg-kpi"><span class="vg-kpi-num${avgCls}">${avg === null ? '—' : avg + ' %'}</span><span class="vg-kpi-lbl">réussite moyenne</span></div>
+    <div class="vg-kpi"><span class="vg-kpi-num good">${mastered}</span><span class="vg-kpi-lbl">maîtrisés (80 % et plus, 3 essais)</span></div>
+    <div class="vg-kpi"><span class="vg-kpi-num${needs ? ' warn' : ''}">${needs}</span><span class="vg-kpi-lbl">à retravailler (sous 60 %)</span></div>`;
+}
 function vgRenderList() {
   const raw   = vgEl('vg-search-input').value.trim();
   const q     = vgFold(raw);
-  const mine  = vgSorted(vbVisible());
-  const verbs = q
-    ? mine.filter(v => vgFold([v.infinitief, v.trad, v.ott, v.ovt, v.ovt_pl, v.vtt].join(' ')).includes(q))
-    : mine;
+  const mine  = vbVisible();
+  let verbs   = mine.filter(vgInLevel);
+  if (vgFlagFilter === 'flagged') verbs = verbs.filter(v => vbFlagged.has(v.id));
+  if (vgFlagFilter === 'due')     { const now = Date.now(); verbs = verbs.filter(v => v.vtt && vbIsDue(v.id, now)); }
+  if (q) verbs = verbs.filter(v => vgFold([v.infinitief, v.trad, v.ott, v.ovt, v.ovt_pl, v.vtt].join(' ')).includes(q));
+  vgSortList(verbs);
   vgEl('vg-list-rows').innerHTML = verbs.map(v => {
     const id   = escHtml(v.id);
     const inf  = escHtml(v.infinitief);
     const open = vgExOpen.has(v.id);
     return `
-    <div class="vg-row vg-cols-list${open ? ' open' : ''}" role="row" data-id="${id}">
+    <div class="vg-row vg-cols-list${open ? ' open' : ''}${vbFlagged.has(v.id) ? ' flagged' : ''}" role="row" data-id="${id}">
       <span class="vg-inf" role="cell"><button type="button" class="vg-inf-btn" data-ex="${id}" aria-expanded="${open}"><span class="vg-caret" aria-hidden="true">▸</span>${inf}</button></span>
       <span class="vg-trad" role="cell">${escHtml(v.trad)}</span>
       <span class="vg-ott" role="cell" data-l="O.T.T. (hij)">${escHtml(v.ott)}</span>
@@ -9117,22 +9346,51 @@ function vgRenderList() {
       <span class="vg-ovtpl" role="cell" data-l="O.V.T. pl.">${escHtml(v.ovt_pl)}</span>
       <span class="vg-vtt" role="cell" data-l="V.T.T.">${escHtml(v.vtt || '—')}</span>
       <span class="vg-aux" role="cell" data-l="Auxiliaire">${escHtml(v.aux || '—')}</span>
-      <span class="vg-del-cell" role="cell"><button type="button" class="vg-del" data-del="${id}" aria-label="Supprimer ${inf} de ma liste" title="Supprimer de ma liste">✕</button></span>
+      <span class="vg-rate" role="cell" data-l="Réussite">${v.vtt ? vgRateHtml(v) : '<span class="rate-none" title="Jamais interrogé">—</span>'}</span>
+      <span class="vg-acts" role="cell">${vgFlagBtn(v)}<button type="button" class="vg-del" data-del="${id}" aria-label="Supprimer ${inf} de ma liste" title="Supprimer de ma liste">✕</button></span>
     </div>
     <div class="vg-ex" role="row"${open ? '' : ' hidden'}><div role="cell"><ul>${vgExHtml(v)}</ul></div></div>`;
   }).join('');
   const empty = vgEl('vg-list-empty');
   empty.hidden = verbs.length > 0;
   if (!verbs.length) {
-    empty.textContent = mine.length
-      ? `Aucun verbe ne correspond à « ${raw} ».`
-      : 'Ta liste est vide : restaure des verbes ci-dessous.';
+    empty.textContent = !mine.length ? 'Ta liste est vide : restaure des verbes ci-dessous.'
+      : raw ? `Aucun verbe ne correspond à « ${raw} » avec ces filtres.`
+      : vgFlagFilter === 'flagged' ? `Aucun verbe dans « ${STUDY_LATER} » : marque-en avec 🚩.`
+      : vgFlagFilter === 'due' ? 'Aucune révision due aujourd\'hui avec ces filtres.'
+      : 'Aucun verbe à ce niveau pour l\'instant.';
   }
   vgEl('vg-count').textContent = `${verbs.length} sur ${mine.length} verbes`;
   const all = vgEl('vg-ex-all');
   all.textContent = vgExAll ? 'Masquer les exemples' : 'Afficher les exemples';
   all.setAttribute('aria-pressed', vgExAll);
+  /* Filtres, tri : l'état affiché suit l'état réel */
+  const press = (sel, on) => document.querySelectorAll(sel).forEach(b => {
+    const yes = on(b); b.classList.toggle('active', yes); b.setAttribute('aria-pressed', yes);
+  });
+  press('#vg-level-pills .qz-pill', b => b.dataset.level === vgLevel);
+  press('#vg-flag-pills .qz-pill',  b => b.dataset.flagf === vgFlagFilter);
+  press('#vg-sort-pills .qz-pill',  b => b.dataset.sortp === `${vgSortCol}:${vgSortDir}`);
+  document.querySelectorAll('#vg-list-head [data-col]').forEach(th => {
+    const on = th.dataset.col === vgSortCol;
+    th.setAttribute('aria-sort', on ? (vgSortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+    th.querySelector('.vg-sort').classList.toggle('sorted', on);
+    th.querySelector('.sort-icon').className = 'sort-icon' + (on ? ' ' + vgSortDir : '');
+  });
+  vgRenderKpis();
   vgRenderRemoved();
+}
+/* 🚩 depuis la liste ou la correction : le bouton et sa ligne suivent, sans tout redessiner
+   (sauf si la liste est filtrée sur le drapeau : le verbe doit alors en sortir). */
+function vgFlagClick(btn) {
+  const on  = vbToggleFlag(btn.dataset.flag);
+  const inf = (VB_VERBS.find(v => v.id === btn.dataset.flag) || {}).infinitief || '';
+  showToast(on ? `« ${inf} » ajouté à « ${STUDY_LATER} »` : `« ${inf} » retiré de « ${STUDY_LATER} »`);
+  if (btn.closest('#vg-list-rows') && vgFlagFilter === 'flagged') { vgRenderList(); return; }
+  btn.setAttribute('aria-pressed', on);
+  btn.title = on ? `Dans « ${STUDY_LATER} » — cliquer pour l'en retirer` : `Ajouter à « ${STUDY_LATER} »`;
+  const row = btn.closest('.vg-cols-list');
+  if (row) row.classList.toggle('flagged', on);
 }
 function vgToggleEx(btn) {
   const row  = btn.closest('.vg-row');
@@ -9209,22 +9467,32 @@ function vgRestoreAll() {
   showToast(n > 1 ? `${n} verbes restaurés` : 'Verbe restauré');
 }
 
-/* ── Choix des verbes d'une grille ── */
-function vgSplitByNeed() {
-  const weak = [], fresh = [], solid = [];
-  vbPlayable().forEach(v => {
-    const r = vgRate(v);
-    (r === null ? fresh : r < VG_WEAK_BELOW ? weak : solid).push(v);
-  });
-  return { weak, fresh, solid };
+/* ── Choix des verbes d'une grille ──
+   « Séance du jour » : révisions dues + nouveaux verbes (vbDailyPlan). Sinon les
+   filtres de l'entraînement libre du vocabulaire : tout, « à retravailler »
+   (jamais testé ou sous 60 %), 🚩 « Étudier plus tard ». La grille ne prend que
+   ce que la sélection contient : elle est plus courte s'il y en a moins que demandé. */
+function vgPool() {
+  const verbs = vbPlayable();
+  if (vgPick === 'weak')    return verbs.filter(v => { const r = vgRate(v); return r === null || r < VG_PRACTICE_BELOW; });
+  if (vgPick === 'flagged') return verbs.filter(v => vbFlagged.has(v.id));
+  return verbs;
 }
 function vgPickVerbs() {
-  if (vgPick !== 'weak') return vbShuffle(vbPlayable()).slice(0, vgCount);
-  /* Les plus faibles d'abord, puis les jamais testés, puis le reste. */
-  const { weak, fresh, solid } = vgSplitByNeed();
-  vbShuffle(weak).sort((a, b) => vgRate(a) - vgRate(b));
-  const chosen = weak.concat(vbShuffle(fresh), vbShuffle(solid)).slice(0, vgCount);
-  return vbShuffle(chosen);
+  vgDaily  = null;
+  vgNewIds = new Set();
+  if (vgPick === 'daily') {
+    const plan = vbDailyPlan(vgCount);
+    vgDaily  = plan.stats;
+    vgNewIds = new Set(plan.items.filter(it => it.isNew).map(it => it.word.id));
+    return plan.items.map(it => it.word.verb);
+  }
+  const pool = vgPool();
+  if (vgPick !== 'weak') return vbShuffle(pool).slice(0, vgCount);
+  /* Les plus faibles d'abord, puis les jamais testés. */
+  const tested = vbShuffle(pool.filter(v => vgRate(v) !== null)).sort((x, y) => vgRate(x) - vgRate(y));
+  const fresh  = vbShuffle(pool.filter(v => vgRate(v) === null));
+  return vbShuffle(tested.concat(fresh).slice(0, vgCount));
 }
 function vgPickNote() {
   if (vgRedo) {
@@ -9232,24 +9500,54 @@ function vgPickNote() {
     return n > 1 ? `Rattrapage : les ${n} verbes ratés de la grille précédente.`
                  : 'Rattrapage : le verbe raté de la grille précédente.';
   }
-  if (vgPick !== 'weak') return '';
-  const { weak, fresh } = vgSplitByNeed();
-  const n = weak.length;
-  if (!n) {
-    return fresh.length
-      ? 'Aucun verbe raté pour l\'instant : la grille prend d\'abord les verbes jamais testés.'
-      : 'Aucun verbe sous 80 % de réussite : la grille est tirée au hasard.';
+  if (vgPick === 'random') return '';
+  if (vgPick === 'daily')  return vgDailyNote();
+  const n = vgPool().length;
+  const s = n > 1 ? 's' : '';
+  if (vgPick === 'flagged') {
+    return n ? `${n} verbe${s} dans « ${STUDY_LATER} »${n < vgCount ? ' : la grille les prend tous.' : '.'}`
+             : `Aucun verbe dans « ${STUDY_LATER} » : marque-en avec 🚩 dans la liste ou dans une correction.`;
   }
-  const head = `${n} verbe${n > 1 ? 's' : ''} sous 80 % de réussite`;
-  if (n >= vgCount) return n > vgCount ? `${head} : la grille prend les ${vgCount} plus faibles.` : `${head} : ils sont tous dans la grille.`;
-  return `${head}, complété${n > 1 ? 's' : ''} par ${fresh.length ? 'des verbes jamais testés' : 'd\'autres verbes'}.`;
+  if (!n) return 'Aucun verbe à retravailler : tous sont à 60 % de réussite ou plus.';
+  const weak = vgPool().filter(v => vgRate(v) !== null).length;
+  return `${n} verbe${s} à retravailler — ${weak} sous 60 % de réussite, ${n - weak} jamais testé${n - weak > 1 ? 's' : ''}` +
+         (n < vgCount ? ' : la grille les prend tous.' : ' : les plus faibles d\'abord.');
+}
+
+/* Bandeau de la séance du jour : ce que la grille contient, ce qui reste, ou quand revenir. */
+function vgDailyNote() {
+  const st = vgDaily;
+  if (!st) return '';
+  const pl   = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+  const nRev = st.nRev + st.nLeech;
+  const dueAll = st.due + st.leeches;
+  if (nRev + st.nNew > 0) {
+    const parts = [];
+    if (nRev)     parts.push(pl(nRev, 'révision due', 'révisions dues'));
+    if (st.nNew)  parts.push(pl(st.nNew, 'nouveau verbe', 'nouveaux verbes'));
+    const left = dueAll - nRev;
+    return `Séance du jour : ${parts.join(' + ')}.` +
+      (left > 0 ? ` ${pl(left, 'autre révision attend', 'autres révisions attendent')} : relance une grille après celle-ci.` : '') +
+      (st.nNew ? ` Un verbe nouveau raté ne coûte rien : il revient demain.` : '');
+  }
+  const now  = Date.now();
+  const next = vbPlayable().map(v => vbDueInDays(v.id, now)).filter(d => d !== null && d > 0).sort((a, b) => a - b)[0];
+  const when = next === undefined ? '' : ` Prochaine révision ${next === 1 ? 'demain' : `dans ${next} jours`}.`;
+  if (st.fresh > 0) {
+    return `Séance du jour terminée : rien à revoir, et les ${VB_NEW_PER_DAY} nouveaux verbes du jour sont vus.${when} « Au hasard » reste ouvert pour s'entraîner.`;
+  }
+  return `Séance du jour terminée : rien à revoir pour l'instant.${when} « Au hasard » reste ouvert pour s'entraîner.`;
 }
 
 /* ── Grille à remplir ── */
 function vgRenderGrid() {
   vgEl('vg-check').disabled = vgRows.length === 0;
   if (!vgRows.length) {
-    vgEl('vg-grid-rows').innerHTML = '<p class="vg-empty">Aucun verbe dans ta liste : restaure-en depuis la vue Liste.</p>';
+    vgEl('vg-grid-rows').innerHTML = `<p class="vg-empty">${
+      vgPick === 'daily' ? (vbPlayable().length ? 'Séance du jour terminée — à demain.' : 'Aucun verbe dans ta liste : restaure-en depuis la vue Liste.')
+      : vgPick === 'flagged' ? `Aucun verbe dans « ${STUDY_LATER} » pour l'instant.`
+      : vgPick === 'weak'  ? 'Aucun verbe à retravailler pour l\'instant.'
+      : 'Aucun verbe dans ta liste : restaure-en depuis la vue Liste.'}</p>`;
     return;
   }
   vgEl('vg-grid-rows').innerHTML = vgRows.map(v => {
@@ -9265,7 +9563,8 @@ function vgRenderGrid() {
       return `<label class="vg-cell${f.key === 'trad' ? ' wide' : ''}">${lbl}<input class="vg-input${f.kind === 'nl' ? ' mono' : ''}" type="text" data-f="${f.key}" ${aria}
         autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`;
     }).join('');
-    return `<div class="vg-row vg-cols-quiz"><span class="vg-inf">${inf}</span>${cells}</div>`;
+    const fresh = vgNewIds.has(v.id) ? '<span class="vg-new">nouveau</span>' : '';
+    return `<div class="vg-row vg-cols-quiz"><span class="vg-inf">${inf}${fresh}</span>${cells}</div>`;
   }).join('');
 }
 function vgInputs() { return [...document.querySelectorAll('#vg-grid-rows .vg-input')]; }
@@ -9289,6 +9588,7 @@ function vgRenderSettings() {
 }
 function vgNewGrid(verbs, focusFirst) {
   vgRedo      = Array.isArray(verbs) && verbs.length > 0;
+  if (vgRedo) { vgDaily = null; vgNewIds = new Set(); }
   vgRows      = vgRedo ? vbShuffle(verbs.slice()) : vgPickVerbs();
   vgPhase     = 'fill';
   vgResult    = null;
@@ -9351,7 +9651,7 @@ function vgCheck() {
   vgResult = { rows, cellsOk, cellsAll, missed };
   vgPhase  = 'result';
 
-  rows.forEach(r => vbRecord(r.verb.id, r.right === perCell));
+  rows.forEach(r => vbGridRecord(r.verb.id, r.right === perCell));
   /* Le rattrapage reste entre soi : il ne repasse pas dans le fil Multi. */
   if (!vgRedo) {
     const sec = vgStartedAt ? Math.round((Date.now() - vgStartedAt) / 1000) : 0;
@@ -9360,6 +9660,14 @@ function vgCheck() {
   vgRenderResult();
   vgRender();
   vgEl('vg-title').scrollIntoView({ block: 'nearest' });
+}
+/* « Réussite 67 % (4/6) » : le taux du verbe après cette grille. */
+function vgResRate(v) {
+  const r = vgRate(v), p = vbProgress[v.id];
+  if (r === null || !p) return '';
+  const pct = Math.round(r * 100);
+  const cls = pct >= 80 ? 'rate-good' : pct >= 50 ? 'rate-mid' : 'rate-bad';
+  return `réussite <span class="${cls}">${pct}%</span> <span title="réussites / essais">(${p.correct}/${p.attempts})</span>`;
 }
 function vgRenderResult() {
   const r = vgResult;
@@ -9399,7 +9707,12 @@ function vgRenderResult() {
     const ok = row.right === perCell;
     return `<div class="vg-row vg-cols-result">
       <span class="vg-inf">${escHtml(row.verb.infinitief)}</span>${cells}
-      <span class="vg-score${ok ? ' perfect' : ''}">${ok ? 'Parfait' : `${row.right} / ${perCell}`}</span>
+      <span class="vg-res-side">
+        <span class="vg-score${ok ? ' perfect' : ''}">${ok ? 'Parfait' : `${row.right} / ${perCell}`}</span>
+        <span class="vg-res-rate">${vgResRate(row.verb)}</span>
+        ${vgDueHtml(row.verb, 'à revoir ')}
+        ${vgFlagBtn(row.verb)}
+      </span>
       <ul class="vg-res-ex">${vgExHtml(row.verb, ['ovt', 'vtt'])}</ul>
     </div>`;
   }).join('');
@@ -9447,10 +9760,29 @@ vgEl('vg-search-input').addEventListener('input', vgRenderList);
 vgEl('vg-list-rows').addEventListener('click', e => {
   const del = e.target.closest('[data-del]');
   if (del) { vgRemoveVerb(del.dataset.del); return; }
+  const flag = e.target.closest('[data-flag]');
+  if (flag) { vgFlagClick(flag); return; }
   const ex = e.target.closest('[data-ex]');
   if (ex) vgToggleEx(ex);
 });
 vgEl('vg-ex-all').addEventListener('click', vgToggleAllEx);
+vgEl('vg-result-rows').addEventListener('click', e => {
+  const flag = e.target.closest('[data-flag]');
+  if (flag) vgFlagClick(flag);
+});
+vgEl('vg-list-head').addEventListener('click', e => {
+  const btn = e.target.closest('[data-sort]');
+  if (btn) vgSetSort(btn.dataset.sort);
+});
+document.querySelectorAll('#vg-sort-pills .qz-pill').forEach(b => {
+  b.addEventListener('click', () => { const [col, dir] = b.dataset.sortp.split(':'); vgSetSort(col, dir); });
+});
+document.querySelectorAll('#vg-level-pills .qz-pill').forEach(b => {
+  b.addEventListener('click', () => { vgLevel = b.dataset.level; vgRenderList(); });
+});
+document.querySelectorAll('#vg-flag-pills .qz-pill').forEach(b => {
+  b.addEventListener('click', () => { vgFlagFilter = b.dataset.flagf; vgRenderList(); });
+});
 vgEl('vg-removed-toggle').addEventListener('click', () => { vgRemovedOpen = !vgRemovedOpen; vgRenderRemoved(); });
 vgEl('vg-removed-all').addEventListener('click', vgRestoreAll);
 vgEl('vg-removed-list').addEventListener('click', e => {

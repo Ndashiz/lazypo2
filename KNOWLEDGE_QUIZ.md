@@ -112,7 +112,8 @@ Caractéristiques clés : répétition espacée à étapes (réception puis prod
 |-----|---------|
 | `lazypo_quiz_log` | Array `{date, words, correct, durationSec, kind}` — calcul de streak local (fallback 28 j si `xp_daily_log` indispo) ; la dernière séance ajuste la suivante (§5). |
 | `lazypo_verbs_hidden` | Verbes supprimés de « ma liste » `[verbId, …]` (onglet Verbes, §12ter) : ils quittent la liste, le quiz grille et l'entraîneur du ch. 23. Par navigateur, restaurables. |
-| `lazypo_verbs_progress` | Progression verbes NL `{verbId: {correct, attempts, …}}` — partagée par l'entraîneur du ch. 23 (une tentative par forme demandée) et le quiz grille de l'onglet Verbes (une tentative par ligne, §12ter). |
+| `lazypo_verbs_flagged` | Verbes marqués 🚩 « Étudier plus tard » `[verbId, …]` (onglet Verbes, §12ter). Par navigateur. |
+| `lazypo_verbs_progress` | Progression verbes NL `{verbId: {correct, attempts, recent, stage, interval_days, ease_factor, lapses, last_tested, first_tested}}` (`recent` = 10 dernières tentatives, base du taux de réussite ; le reste = calendrier de révision, écrit par le quiz grille seulement) — partagée par l'entraîneur du ch. 23 (une tentative par forme demandée) et le quiz grille de l'onglet Verbes (une tentative par ligne, §12ter). |
 | `lazypo_new_intro` | `{date (locale), count}` — nouveaux mots introduits aujourd'hui sur cet appareil. Repli seulement : la base (`first_tested`, `quiz_answers`) compte tous les appareils. |
 | `lazypo_srs_settings` | Copie locale de `quiz_settings` — repli si la table n'existe pas. |
 | `lazypo_quiz_setup_mode` | `daily` ou `free` : dernier type de séance choisi. |
@@ -772,16 +773,37 @@ Interface en français, deux vues
 (bascule **Liste | Quiz grille**), aucune table Supabase.
 
 **Liste** — le tableau, par ordre alphabétique : infinitif, traduction, O.T.T. (hij), O.V.T. sg., O.V.T. pl.,
-V.T.T. et auxiliaire. La recherche ignore les accents et porte aussi sur les formes
-conjuguées (« ging » retrouve *gaan*).
+V.T.T., auxiliaire, **réussite** et actions (🚩, ✕). La recherche ignore les accents et porte aussi
+sur les formes conjuguées (« ging » retrouve *gaan*). Elle reprend les logiques de la liste de
+vocabulaire (§4) :
+
+- **Taux de réussite** par verbe : `vbRate()` passe par `srsRate()`, la même fonction que les mots —
+  moyenne des 10 dernières tentatives (`recent`) dès qu'il y en a 3, sinon `correct / attempts`,
+  « — » si jamais testé. Même rendu que le vocabulaire (pourcentage + barre, vert ≥ 80 %,
+  orange ≥ 50 %, rouge en dessous) ; l'infobulle donne « N réussites sur M essais ».
+- **Bandeau de chiffres** (`vgRenderKpis()`) : à revoir aujourd'hui, verbes testés / interrogeables,
+  réussite moyenne, maîtrisés (≥ 80 % sur au moins 3 essais), à retravailler (testés, sous 60 %).
+- **Prochaine révision** sous le taux : « à revoir », « demain », « dans 8 j » (✓ quand le verbe est
+  acquis) ; le filtre **⏰ À revoir** ne garde que les révisions dues aujourd'hui.
+- **Tri** par clic sur Infinitif, Traduction ou Réussite (`vgSetSort()`) ; les verbes jamais
+  testés restent en bas quel que soit le sens. Sous 720 px l'en-tête disparaît : trois pastilles
+  le remplacent (A → Z, Les plus faibles, Les plus forts).
+- **Filtre de niveau** : Débutant (jamais testé ou < 50 %), Intermédiaire (50–80 %), Avancé
+  (≥ 80 %) — les seuils de la liste de vocabulaire.
+- **🚩 Étudier plus tard** : le drapeau de la ligne marque un verbe (`vbToggleFlag()`,
+  `lazypo_verbs_flagged`, par navigateur) ; un filtre ne montre que ceux-là. Le drapeau est aussi
+  cliquable dans la correction du quiz.
 
 **Quiz grille** — une feuille à remplir : l'infinitif est donné, cinq cases par verbe
 (traduction, O.V.T. sg., O.V.T. pl., V.T.T., auxiliaire `hebben` / `zijn`). L'O.T.T. est
 montré dans la liste mais n'est pas demandé.
 
-- Réglages : **5 / 10 / 20 / 40** verbes ; **Au hasard** ou **À retravailler** — d'abord
-  les verbes sous 80 % de réussite (`VG_WEAK_BELOW`), du plus faible au moins faible, puis les
-  jamais testés, puis le reste. Un bandeau dit de quoi la grille est faite.
+- Réglages : **5 / 10 / 20 / 40** verbes ; quatre sélections. **Séance du jour** (par défaut,
+  voir « Répétition espacée » plus bas), puis celles de l'entraînement libre du vocabulaire
+  (`vgPool()`) : **Au hasard** (tous), **À retravailler** — jamais testés ou sous 60 % de
+  réussite (`VG_PRACTICE_BELOW`), les plus faibles d'abord — et **🚩 Étudier plus tard**. La
+  grille ne dépasse jamais la sélection (3 verbes marqués → 3 lignes) ; un bandeau dit de quoi
+  elle est faite, et une sélection vide l'explique au lieu d'une grille.
 - Entrée ou Tab passe à la case suivante. Toute la grille est corrigée d'un coup par
   **Vérifier la grille** ; une case vide compte comme une erreur, une grille entièrement vide
   n'est pas corrigée.
@@ -790,18 +812,45 @@ montré dans la liste mais n'est pas demandé.
   traduction passe par `normalizeAnswer()` (accents, articles) et une seule des variantes
   suffit (« conduire / rouler » → « rouler »).
 - **Correction** : trois compteurs (cases justes, verbes sans faute, verbes à retravailler),
-  puis la grille — juste en vert, ta réponse barrée en rouge avec la bonne forme dessous.
+  puis la grille — juste en vert, ta réponse barrée en rouge avec la bonne forme dessous. La
+  dernière colonne donne le score de la ligne, la réussite du verbe mise à jour
+  (« réussite 67 % (4/6) »), sa prochaine révision (« à revoir dans 3 j ») et son drapeau 🚩.
   **Refaire les N verbes ratés** relance une grille de rattrapage avec ces seuls verbes.
 - **Progression** : `vbRecord(verbe, ligne entièrement juste)` — une tentative par ligne, dans
   le même `vbProgress` / `lazypo_verbs_progress` que le chapitre 23 (qui, lui, compte une
-  tentative par forme). Les deux se cumulent.
+  tentative par forme). Les deux se cumulent. Chaque tentative alimente aussi `recent` (les 10
+  dernières, 1 ou 0) ; une entrée d'avant décembre 2026, sans `recent`, retombe sur
+  `correct / attempts`.
+- **Répétition espacée** — le moteur des mots (§5), sans y toucher : `srsNext()`,
+  `srsComposeDaily()` et `srsIsDue()` du bloc `SRS-PURE` sont appelés tels quels depuis le
+  module `vb*`.
+  - *Parcours* : nouveau → apprentissage (revu le lendemain) → révision à 3 jours, puis
+    intervalles croissants (≈ 8, 20, 50 jours…) ; acquis à 21 jours. Il n'y a pas de sens de
+    traduction : `vbGridRecord()` range toute révision à l'étape `prod` (jamais `recv`, donc pas
+    de division de l'intervalle au passage en production).
+  - *Note* : ligne entièrement juste → « Bien » ; sinon → « Raté », le verbe revient demain. Un
+    verbe **nouveau** raté ne coûte rien (ni oubli, ni facilité perdue), comme un mot nouveau.
+  - *Une fois par jour* : seule la première grille du jour où le verbe passe déplace sa
+    prochaine révision. Le rattrapage et l'entraînement libre du même jour ne nourrissent que
+    le taux de réussite. L'entraîneur du chapitre 23 ne touche jamais au calendrier.
+  - *Dû au jour près* (`vbDueHorizon()`) : ce qui tombe aujourd'hui, même ce soir, est à revoir
+    dès le matin — contrairement aux mots, dus à l'heure près.
+  - *Séance du jour* (`vbDailyPlan()`) : les révisions dues, par risque d'oubli, plus une part
+    réservée de nouveaux verbes dans la limite de `VB_NEW_PER_DAY` = 5 par jour. Ordre des
+    nouveaux : les 🚩 d'abord, puis l'ordre de `VB_VERBS` (les plus courants en tête). Les
+    nouveaux portent une étiquette « nouveau » dans la grille. Séance épuisée : le bandeau le
+    dit et donne la prochaine révision ; « Au hasard » reste ouvert.
+  - *Verbes déjà travaillés sans calendrier* (progression d'avant la séance du jour, ou vus
+    seulement au chapitre 23) : dus tout de suite, en apprentissage (`vbSrsState()`), sans
+    compter dans les nouveaux du jour.
 - **Fil Multi** : une grille corrigée publie une séance `mode: 'verbes'`, `lang: 'grille'`,
   score = cases justes (`postMultiSession()`), donc compte pour la règle XP « Diversité modes ».
   Une grille de rattrapage ne publie rien.
 - **Jamais de modale ni de `confirm()`** (iframe Jarvis) : changer un réglage ou abandonner une
   grille entamée demande un second clic dans les 5 secondes (`vgCanDiscard()`), annoncé par un toast.
 - Sous 720 px, chaque verbe du quiz et de la correction devient une fiche (deux cases par
-  ligne) au lieu d'une ligne de tableau ; la liste, elle, défile horizontalement.
+  ligne) au lieu d'une ligne de tableau ; la liste aussi (réussite en pied de fiche, 🚩 et ✕
+  à côté de l'infinitif).
 - **Données** (`VB_VERBS`) : 164 verbes — les 40 d'origine plus les verbes forts et irréguliers
   les plus courants. Par verbe : `infinitief`, `ott`, `ovt`, `ovt_pl`, `vtt`, `aux`, `trad` et
   trois phrases à trou `ex: {infinitief, ovt, vtt}`. Conventions : deux formes admises s'écrivent
@@ -819,9 +868,10 @@ montré dans la liste mais n'est pas demandé.
   grille **et** l'entraîneur du chapitre 23 (`vbVisible()` / `vbPlayable()`). Le panneau
   « N verbes supprimés » sous la liste restaure un verbe (une pastille) ou tous (second clic
   dans les 5 secondes : une liste triée à la main ne se défait pas sur un seul clic).
-- Code : bloc « ONGLET VERBES » de `quiz.html`, préfixe `vg` (`vgRenderList`, `vgPickVerbs`,
-  `vgNewGrid`, `vgCheck`, `vgRenderResult`), placé juste après le module `vb*` dont il
-  réutilise `VB_VERBS`, `vbProgress`, `vbRecord` et `vbShuffle`.
+- Code : bloc « ONGLET VERBES » de `quiz.html`, préfixe `vg` (`vgRenderList`, `vgRenderKpis`,
+  `vgSortList`, `vgPool`, `vgPickVerbs`, `vgDailyNote`, `vgNewGrid`, `vgCheck`, `vgRenderResult`),
+  placé juste après le module `vb*` dont il réutilise `VB_VERBS`, `vbProgress`, `vbRecord`,
+  `vbGridRecord`, `vbDailyPlan`, `vbRate`, `vbFlagged` et `vbShuffle`.
 
 ### Contraintes d'implémentation
 
@@ -890,6 +940,8 @@ Côté Worker : `frame-ancestors 'self' https://jarvis.ndashiz.be`, `X-Frame-Opt
 Commits notables (récent → ancien) :
 
 **Onglet Verbes (décembre 2026)**
+- Répétition espacée des verbes : « Séance du jour » dans le quiz grille (révisions dues + 5 nouveaux verbes par jour), prochaine révision dans la liste et la correction, filtre « ⏰ À revoir » — moteur `srsNext()` / `srsComposeDaily()` réutilisé, calendrier dans `lazypo_verbs_progress`
+- Mêmes logiques que le vocabulaire : taux de réussite par verbe (fenêtre glissante `srsRate()`), colonne Réussite triable, bandeau de chiffres, filtres de niveau, drapeau 🚩 « Étudier plus tard » (`lazypo_verbs_flagged`), sélections du quiz « À retravailler » (< 60 % ou jamais testé) et « 🚩 Étudier plus tard », réussite rappelée dans la correction
 
 - Liste portée de 40 à 164 verbes (verbes forts et irréguliers les plus courants), phrases d'exemple dépliables dans la liste et rappelées dans la correction, suppression / restauration de verbes (`lazypo_verbs_hidden`), formes doubles (« joeg / jaagde ») et auxiliaire double (« hebben / zijn ») acceptés
 - Onglet 🔤 Verbes : liste des verbes irréguliers NL avec recherche, et quiz grille (infinitif donné, on remplit traduction, O.V.T. sg./pl., V.T.T. et auxiliaire) avec correction d'un coup et rattrapage des verbes ratés — progression partagée avec le chapitre 23, aucune table
