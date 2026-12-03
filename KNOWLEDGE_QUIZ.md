@@ -27,15 +27,17 @@ Dépendances chargées par `quiz.html` : `session.js`, `demo.js`, `vocab_import_
 
 ## 2. Vue d'ensemble
 
-Le Knowledge Quiz est un entraîneur bilingue avec **5 onglets** dans `quiz.html` :
+Le Knowledge Quiz est un entraîneur bilingue avec **7 onglets** dans `quiz.html` :
 
 1. **🧠 Quiz** — **séance du jour** composée par le moteur d'apprentissage (parcours de chaque mot, un mot une seule fois par série, régulateur du nombre de nouveaux mots), ou **entraînement libre** réglé à la main (§4, §5).
 2. **📚 Vocabulary** — gestion du vocabulaire perso + mots système, import/export Excel.
 3. **📊 Progress** — stats, heatmap, graphiques, détail XP.
 4. **🌍 Multi** — fil social, classement, Challenge Back, réactions.
 5. **📖 Grammaire** — 23 chapitres de grammaire NL : théorie + exercices notés (voir §12).
+6. **🗂️ Storycards** — textes courts à apprendre par cœur, un thème par carte : ajouter, relire en passant d'une carte à l'autre, modifier, supprimer (voir §12bis).
+7. **🔤 Verbes** — les 40 verbes irréguliers NL : la liste complète avec recherche, et un **quiz grille** où l'infinitif est donné et où l'on remplit toute la ligne (voir §12ter).
 
-Les **verbes irréguliers NL** ne sont plus un onglet : ils sont devenus le chapitre 23 du module Grammaire (`isVerbesModule` → `grShowVerbesEmbed()`), qui réutilise l'entraîneur de conjugaison existant.
+Les **verbes irréguliers NL** ont deux entrées sur les mêmes données (`VB_VERBS`) et la même progression : l'onglet 🔤 Verbes ci-dessus, et le chapitre 23 du module Grammaire (`isVerbesModule` → `grShowVerbesEmbed()`), qui garde l'entraîneur de conjugaison forme par forme.
 
 Caractéristiques clés : répétition espacée à étapes (réception puis production), tableau de bord de pilotage (KPI), fil multijoueur avec Challenge Back, gamification XP + streak, classement all-time, import/export Excel, partage de vocabulaire entre utilisateurs, cours de grammaire noté.
 
@@ -100,15 +102,20 @@ Caractéristiques clés : répétition espacée à étapes (réception puis prod
 
 **`profiles`** — `username`, `avatar_url` (affichage classement & fil).
 
+**`storycards`** — les storycards (migration `storycards_schema.sql`, §12bis)
+- `id`, `user_id`, `theme` (1 à 120 caractères), `description` (10 000 au plus), `created_at`, `updated_at`
+- L'ordre d'affichage est `created_at` croissant : la plus ancienne est la carte 01. RLS `own_storycards`.
+
 ### localStorage
 
 | Clé | Contenu |
 |-----|---------|
 | `lazypo_quiz_log` | Array `{date, words, correct, durationSec, kind}` — calcul de streak local (fallback 28 j si `xp_daily_log` indispo) ; la dernière séance ajuste la suivante (§5). |
-| `lazypo_verbs_progress` | Progression verbes NL `{verbId: {correct, attempts, …}}`. |
+| `lazypo_verbs_progress` | Progression verbes NL `{verbId: {correct, attempts, …}}` — partagée par l'entraîneur du ch. 23 (une tentative par forme demandée) et le quiz grille de l'onglet Verbes (une tentative par ligne, §12ter). |
 | `lazypo_new_intro` | `{date (locale), count}` — nouveaux mots introduits aujourd'hui sur cet appareil. Repli seulement : la base (`first_tested`, `quiz_answers`) compte tous les appareils. |
 | `lazypo_srs_settings` | Copie locale de `quiz_settings` — repli si la table n'existe pas. |
 | `lazypo_quiz_setup_mode` | `daily` ou `free` : dernier type de séance choisi. |
+| `lazypo_storycards` | Storycards `[{id, user_id, theme, description, created_at, updated_at}]` — repli seulement, tant que la table `storycards` n'existe pas (§12bis). Vidée dès que les cartes sont montées en base. |
 | `lazypo:lastActivity` | Timestamp d'activité (timeout de session). |
 
 ---
@@ -536,6 +543,18 @@ répondus juste ou passés —, dans l'ordre de la session. Le titre suit le con
 `🚩 Flagged words` ou `🔍 Errors & 🚩 flagged words`), une pastille « 🚩 Flagged during the test »
 marque ces mots, et une bonne réponse s'affiche en vert (`✅ Your answer`) au lieu d'être barrée.
 
+> **Phrase d'exemple** — bloc `📖 Example` sous la comparaison ❌/✅ (avant `extra_info`), avec le
+> drapeau de la langue source. `highlightWordIn()` entoure le mot cherché d'un `<mark>` en
+> reprenant la recherche de `buildClozeItem()` (mot entier, puis sans article) : la phrase est
+> donc surlignée exactement là où le cloze aurait troué. Si le mot ne s'y retrouve pas, la phrase
+> s'affiche sans surlignage plutôt qu'avec une correspondance approximative — et elle est toujours
+> passée par `escHtml()`, le `<mark>` étant le seul balisage inséré.
+>
+> En `cloze`, la phrase à trou est déjà en haut : le bloc montre la version complète, donc la
+> réponse remise dans sa phrase. Masqué **et vidé** quand le mot n'a pas d'exemple — sinon le bloc
+> caché garderait la phrase du mot précédent. Corriger la phrase depuis ✏️ Fix this word la met à
+> jour aussitôt, `reviewCommitEdit()` rappelant `showReviewItem()`.
+
 **Résumé** : section **🚩 Flagged during this test**, au-dessus de « Words to review » — mot et
 traduction. N'y restent que les mots **toujours** flaggés : un flag retiré ou un mot
 supprimé pendant la review en sort.
@@ -648,12 +667,12 @@ let vocabDirty = false      // mot corrigé/flaggé en review → recharger plus
 
 ```
 quiz.html (SPA, vanilla JS, CSS variables, sans framework)
- ├─ 5 onglets : Quiz | Vocab | Progress | Multi | Grammaire
- │                                                └─ ch.23 → entraîneur verbes NL
- ├─ État : vocab[], progress{}, grProgress{}, session
+ ├─ 7 onglets : Quiz | Vocab | Progress | Multi | Grammaire | Storycards | Verbes
+ │                                                └─ ch.23 → entraîneur verbes NL  (mêmes VB_VERBS)
+ ├─ État : vocab[], progress{}, grProgress{}, scCards[], session
  └─ Intégrations : Supabase, XLSX.js, Pravatar
         │
-Supabase ── Auth · 10 tables + RLS · Storage (avatars)
+Supabase ── Auth · 11 tables + RLS · Storage (avatars)
         │
 Cloudflare Worker ── CSP + headers · quiz.html NON gardé (PUBLIC_PAGES)
         │
@@ -707,6 +726,112 @@ Normalisation : trim, minuscules, espaces multiples réduits, apostrophes typogr
 
 ---
 
+## 12bis. Module Storycards
+
+Onglet **🗂️ Storycards** — des textes courts à apprendre par cœur, un thème par carte. Exemple :
+le thème « Presentation » et le texte pour se présenter. Pas de quiz, pas d'XP, pas de SRS : on
+écrit, on relit, on corrige. Tout est inline dans `quiz.html` (préfixe `sc` : `#sc-…`, `.sc-…`,
+`scXxx()`).
+
+### UI — 2 panneaux
+
+1. **Grille** (`#sc-list`) — une tuile par carte : numéro, thème, trois lignes du texte, date de
+   mise à jour. Bouton **+ New storycard** : le formulaire (Theme, Description) se déplie
+   au-dessus de la grille. Une carte enregistrée s'ouvre aussitôt dans le lecteur, telle qu'elle
+   se lira.
+2. **Lecteur** (`#sc-reader`) — une carte en grand, retours à la ligne conservés
+   (`white-space: pre-wrap`). On passe d'une carte à l'autre par **précédent / suivant** (chaque
+   bouton porte le thème de la carte voisine), par la rangée de **pastilles** (un thème = un
+   saut direct) ou par les touches **← →**. **✏️ Edit** rend la carte éditable en place ;
+   **🗑️ Delete** ouvre une confirmation en ligne.
+
+### Données
+
+- Table `storycards` (§3), une ligne par carte, RLS `own_storycards`. Ordre = `created_at`
+  croissant, donc un numéro ne bouge que si une carte plus ancienne est supprimée.
+- **Chargement à la première ouverture de l'onglet** (`scOpenTab()` → `scLoad()`), pas au boot.
+  Si l'onglet est ouvert avant que `currentUser` existe, l'init le relance.
+- **Sans la migration** `storycards_schema.sql` : repli sur le localStorage (`lazypo_storycards`),
+  annoncé par un bandeau ambre. Le repli ne se déclenche **que** si la table manque
+  (`scTableMissing()` : `PGRST205` / `42P01`). Toute autre erreur (réseau, session) affiche
+  « could not be loaded » + **Try again** — surtout pas une liste locale vide, qui ferait croire
+  que les cartes ont disparu.
+- **Montée en base** (`scMigrateLocal()`) : au premier chargement réussi après la migration, les
+  cartes locales de l'utilisateur sont insérées avec leurs dates, puis le local est vidé. Chaque
+  carte locale porte son `user_id` : deux comptes sur le même navigateur ne se mélangent pas.
+  `scLoading` empêche deux chargements simultanés, qui doubleraient les cartes.
+
+---
+
+## 12ter. Onglet Verbes (liste + quiz grille)
+
+Onglet **🔤 Verbes** — les 40 verbes irréguliers néerlandais de `VB_VERBS`, les mêmes que
+l'entraîneur du chapitre 23 (§12), qui reste inchangé. Interface en français, deux vues
+(bascule **Liste | Quiz grille**), aucune table Supabase.
+
+**Liste** — le tableau complet : infinitif, traduction, O.T.T. (hij), O.V.T. sg., O.V.T. pl.,
+V.T.T. et auxiliaire. La recherche ignore les accents et porte aussi sur les formes
+conjuguées (« ging » retrouve *gaan*).
+
+**Quiz grille** — une feuille à remplir : l'infinitif est donné, cinq cases par verbe
+(traduction, O.V.T. sg., O.V.T. pl., V.T.T., auxiliaire `hebben` / `zijn`). L'O.T.T. est
+montré dans la liste mais n'est pas demandé.
+
+- Réglages : **5 / 10 / 20 / les 40** verbes ; **Au hasard** ou **À retravailler** — d'abord
+  les verbes sous 80 % de réussite (`VG_WEAK_BELOW`), du plus faible au moins faible, puis les
+  jamais testés, puis le reste. Un bandeau dit de quoi la grille est faite.
+- Entrée ou Tab passe à la case suivante. Toute la grille est corrigée d'un coup par
+  **Vérifier la grille** ; une case vide compte comme une erreur, une grille entièrement vide
+  n'est pas corrigée.
+- Tolérances (`vgCellOk()`) : casse et espaces ignorés pour le néerlandais ; un auxiliaire
+  écrit devant le participe est accepté (« is gegaan »), il a sa propre colonne ; la
+  traduction passe par `normalizeAnswer()` (accents, articles) et une seule des variantes
+  suffit (« conduire / rouler » → « rouler »).
+- **Correction** : trois compteurs (cases justes, verbes sans faute, verbes à retravailler),
+  puis la grille — juste en vert, ta réponse barrée en rouge avec la bonne forme dessous.
+  **Refaire les N verbes ratés** relance une grille de rattrapage avec ces seuls verbes.
+- **Progression** : `vbRecord(verbe, ligne entièrement juste)` — une tentative par ligne, dans
+  le même `vbProgress` / `lazypo_verbs_progress` que le chapitre 23 (qui, lui, compte une
+  tentative par forme). Les deux se cumulent.
+- **Fil Multi** : une grille corrigée publie une séance `mode: 'verbes'`, `lang: 'grille'`,
+  score = cases justes (`postMultiSession()`), donc compte pour la règle XP « Diversité modes ».
+  Une grille de rattrapage ne publie rien.
+- **Jamais de modale ni de `confirm()`** (iframe Jarvis) : changer un réglage ou abandonner une
+  grille entamée demande un second clic dans les 5 secondes (`vgCanDiscard()`), annoncé par un toast.
+- Sous 720 px, chaque verbe du quiz et de la correction devient une fiche (deux cases par
+  ligne) au lieu d'une ligne de tableau ; la liste, elle, défile horizontalement.
+- Code : bloc « ONGLET VERBES » de `quiz.html`, préfixe `vg` (`vgRenderList`, `vgPickVerbs`,
+  `vgNewGrid`, `vgCheck`, `vgRenderResult`), placé juste après le module `vb*` dont il
+  réutilise `VB_VERBS`, `vbProgress`, `vbRecord` et `vbShuffle`.
+
+### Contraintes d'implémentation
+
+- **Jamais de modale ni de `confirm()`** — la page tourne en iframe chez Jarvis (§7bis). Le
+  formulaire, l'édition et la confirmation de suppression se déplient dans la page.
+- **Suppression** : le focus va sur **Keep it**, l'option sûre — un `Entrée` réflexe garde la
+  carte. Après suppression, la carte suivante prend la place ; la dernière ramène à la
+  précédente, puis à la grille.
+- **`.select()` après chaque écriture** + garde 0-ligne : sans lui un refus RLS ressemble à un
+  succès. `scBusy` et le bouton désactivé évitent le double envoi.
+- **Texte non enregistré** (`scCanDiscard()`) : le premier Cancel / Escape / retour prévient par
+  un toast, le second dans les 5 s abandonne. Un échec d'écriture laisse les champs ouverts.
+- **Clavier** : dans un champ, `Escape` annule, `Ctrl/⌘ + Entrée` enregistre, `Entrée` dans le
+  thème passe à la description ; `stopPropagation()` pour qu'une frappe n'atteigne aucun autre
+  raccourci. Les flèches ← → ne naviguent que dans le lecteur, hors édition, hors champ de saisie.
+- Thème et description sont **obligatoires** et rognés (`trim()`), toujours rendus par
+  `textContent` ou `escHtml()`.
+
+| Fonction | Rôle |
+|----------|------|
+| `scOpenTab()` / `scLoad()` | Ouverture de l'onglet, chargement unique, bascule en repli local si la table manque. |
+| `scMigrateLocal()` | Monte les cartes locales en base, une fois. |
+| `scCreate()` / `scUpdate()` / `scRemove()` | Écritures — base ou localStorage selon `scLocalMode`. |
+| `scRender()` / `scRenderList()` / `scRenderReader()` | Grille ou lecteur ; le lecteur gère lecture, édition et confirmation. |
+| `scGo(i)` / `scOpenCard(i)` | Navigation entre cartes. |
+| `scCanDiscard(dirty)` | Garde en deux temps contre la perte d'un texte non enregistré. |
+
+---
+
 ## 13. Embed Jarvis
 
 `quiz.html` est encadré en iframe par le front Jarvis (`jarvis.ndashiz.be` → `ndashiz.be/lazypo2/quiz.html`) : **cross-origin mais same-site**, donc les deux partagent la partition de stockage.
@@ -744,6 +869,14 @@ Côté Worker : `frame-ancestors 'self' https://jarvis.ndashiz.be`, `X-Frame-Opt
 ## 14. Historique git (thèmes principaux)
 
 Commits notables (récent → ancien) :
+
+**Onglet Verbes (décembre 2026)**
+
+- Onglet 🔤 Verbes : liste des 40 verbes irréguliers NL avec recherche, et quiz grille (infinitif donné, on remplit traduction, O.V.T. sg./pl., V.T.T. et auxiliaire) avec correction d'un coup et rattrapage des verbes ratés — progression partagée avec le chapitre 23, aucune table
+
+**Storycards (décembre 2026)**
+
+- Onglet 🗂️ Storycards : textes à apprendre par cœur, un thème par carte — grille, lecteur avec précédent / suivant, modification et suppression en ligne — `storycards_schema.sql`, repli localStorage sans la migration
 
 **Moteur d'apprentissage v2 (octobre 2026)**
 

@@ -1925,7 +1925,7 @@ flowchart TD
 
     <p>Le module Quiz gère du vocabulaire multilingue avec <strong>répétition espacée SM-2</strong>, quiz bidirectionnel, et distinction mots système / utilisateur.</p>
 
-    <p>La page compte <strong>5 onglets</strong> : 🧠 Quiz · 📚 Vocabulary · 📊 Progress · 🌍 Multi · <strong>📖 Grammaire</strong>. C'est aussi le seul module <strong>partagé avec Jarvis</strong>, embarqué en iframe (<a href="#embed">§8D</a>).</p>
+    <p>La page compte <strong>7 onglets</strong> : 🧠 Quiz · 📚 Vocabulary · 📊 Progress · 🌍 Multi · <strong>📖 Grammaire</strong> · <strong>🗂️ Storycards</strong> · <strong>🔤 Verbes</strong>. C'est aussi le seul module <strong>partagé avec Jarvis</strong>, embarqué en iframe (<a href="#embed">§8D</a>).</p>
 
     <h3>Module Grammaire</h3>
 
@@ -2447,6 +2447,31 @@ graph TB
     </div>
 
     <p>Changements significatifs des dernières releases — pour le détail complet voir <code>git log</code> ou les PR mergées sur <code>main</code>.</p>
+
+    <h3>Décembre 2026 — 🔤 Quiz : l'onglet Verbes</h3>
+    <ul style="padding-left: 24px; margin-bottom: 18px;">
+      <li>Septième onglet du Knowledge Quiz : les 40 verbes irréguliers néerlandais. Une <strong>liste</strong>
+          complète avec recherche (infinitif, traduction, O.T.T., O.V.T. sg./pl., V.T.T., auxiliaire) et un
+          <strong>quiz grille</strong> : l'infinitif est donné, on remplit toute la ligne, la grille est corrigée
+          d'un coup, puis « Refaire les verbes ratés ».</li>
+      <li>Mêmes données et même progression (<code>VB_VERBS</code>, <code>lazypo_verbs_progress</code>) que
+          l'entraîneur du chapitre 23 de la Grammaire, qui reste tel quel. Aucune table, aucune migration ;
+          une grille corrigée publie une séance <code>mode: 'verbes'</code> dans le fil Multi.</li>
+      <li>Ni modale ni <code>confirm()</code> (iframe Jarvis) : une grille entamée demande un second clic avant
+          d'être abandonnée. Sur téléphone, chaque verbe devient une fiche.</li>
+    </ul>
+
+    <h3>Décembre 2026 — 🗂️ Quiz : les Storycards</h3>
+    <ul style="padding-left: 24px; margin-bottom: 18px;">
+      <li>Sixième onglet du Knowledge Quiz : des textes courts à apprendre par cœur, un thème par carte
+          (ex. « Presentation » — le texte pour se présenter). Grille de toutes les cartes, puis lecteur avec
+          précédent / suivant, pastilles de thèmes et touches ← →.</li>
+      <li>Modifier et supprimer se font dans la carte ouverte, en ligne : jamais de modale ni de <code>confirm()</code>
+          (iframe Jarvis). Un texte non enregistré demande un second Cancel avant d'être abandonné.</li>
+      <li><code>storycards_schema.sql</code> (à la main) : table <code>storycards</code> + RLS. Sans elle, les cartes
+          vivent dans le localStorage du navigateur, l'onglet le dit, et elles montent en base au premier
+          chargement après la migration.</li>
+    </ul>
 
     <h3>Octobre 2026 — ☝️ Quiz : un mot une seule fois par série</h3>
     <ul style="padding-left: 24px; margin-bottom: 18px;">
