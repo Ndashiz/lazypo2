@@ -228,6 +228,8 @@ body { padding-left: 64px; }
 /* ── Tab pills ── */
 .qz-tabs {
   display: flex;
+  flex-wrap: wrap;   /* 6 onglets : sur une tablette ou dans l'iframe Jarvis ils passent à la ligne au lieu de déborder */
+  max-width: 100%;
   gap: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2117,7 +2119,7 @@ tr.row-selected { background: rgba(59,130,246,.05); }
   body { padding-left: 0; }
   .qz-main { padding: 56px 16px 60px; }
   .qz-header { flex-direction: column; gap: 16px; }
-  /* Les 5 onglets ne tiennent pas sur 375px : ils passent sur deux lignes
+  /* Les 6 onglets ne tiennent pas sur 375px : ils passent sur plusieurs lignes
      au lieu de déborder de l'écran. */
   .qz-tabs { flex-wrap: wrap; width: 100%; justify-content: center; }
   .qz-tab { flex: 1 1 auto; text-align: center; padding: 9px 10px; font-size: 13px; }
@@ -2372,6 +2374,121 @@ tr.row-selected { background: rgba(59,130,246,.05); }
   .gr-modules-grid { grid-template-columns: 1fr; }
   .gr-card-btns { flex-direction: column; }
 }
+
+/* ══════════════════════════════════════════
+   STORYCARDS — textes courts à apprendre par cœur, un thème par carte
+   Deux panneaux : la grille de toutes les cartes, puis le lecteur d'une
+   carte (précédent / suivant, modifier, supprimer). Jamais de modale :
+   formulaire et confirmation se déplient dans la page (iframe Jarvis).
+══════════════════════════════════════════ */
+#view-storycards { --sc-muted: #8f8f8f; }
+.sc-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.sc-head h2 { font-size: 18px; font-weight: 600; }
+.sc-head p { font-size: 13px; color: var(--sc-muted); margin-top: 4px; }
+.sc-head-right { display: flex; align-items: center; gap: 14px; }
+.sc-count { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--sc-muted); white-space: nowrap; }
+.sc-note {
+  margin-bottom: 20px; padding: 12px 14px; border-radius: 10px;
+  background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.25);
+  color: #fcd34d; font-size: 13px; line-height: 1.5;
+}
+.sc-note code { font-family: 'DM Mono', monospace; font-size: 12px; }
+.sc-form {
+  display: flex; flex-direction: column; gap: 16px;
+  background: var(--surface); border: 1px solid var(--accent);
+  border-radius: 14px; padding: 22px; margin-bottom: 20px;
+}
+.sc-form-title { font-size: 15px; font-weight: 600; }
+.sc-field { display: flex; flex-direction: column; gap: 6px; }
+.sc-label { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--sc-muted); }
+.sc-input, .sc-textarea {
+  width: 100%; padding: 11px 14px;
+  background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px;
+  outline: none; transition: border-color .15s;
+}
+.sc-input::placeholder, .sc-textarea::placeholder { color: var(--muted); }
+.sc-input:focus, .sc-textarea:focus { border-color: var(--accent); }
+.sc-input.big { font-size: 20px; font-weight: 600; }
+.sc-textarea { line-height: 1.65; resize: vertical; min-height: 190px; }
+.sc-hint { font-size: 12px; color: var(--sc-muted); }
+.sc-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.sc-actions.start { justify-content: flex-start; }
+.sc-actions.split { justify-content: space-between; }
+.sc-actions-right { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.sc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.sc-tile {
+  display: flex; flex-direction: column; gap: 10px; min-height: 176px; padding: 18px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  color: var(--text); font-family: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s, transform .15s;
+}
+.sc-tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+.sc-tile:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent2); outline-offset: 2px; }
+.sc-tile-num, .sc-tile-date { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--sc-muted); letter-spacing: .06em; }
+.sc-tile-date { margin-top: auto; letter-spacing: 0; }
+.sc-tile-theme { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.sc-tile-text {
+  font-size: 13.5px; line-height: 1.55; color: #b5b5b5; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sc-state { text-align: center; padding: 48px 24px; color: var(--sc-muted); font-size: 14px; line-height: 1.6; }
+.sc-state .btn-secondary { margin-top: 14px; }
+
+.sc-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.sc-bar .gr-back-btn { margin-bottom: 0; }
+.sc-bar-actions { display: flex; gap: 8px; }
+.sc-editing-tag { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent2); }
+.sc-btn-danger { color: #f87171; border-color: rgba(239,68,68,.4); padding: 9px 16px; font-size: 14px; }
+.sc-btn-danger:hover { color: #fca5a5; background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.6); }
+.sc-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.sc-jump-btn {
+  max-width: 240px; padding: 7px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: var(--surface); border: 1px solid var(--border2); border-radius: 999px;
+  color: #b5b5b5; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: color .15s, border-color .15s;
+}
+.sc-jump-btn:hover { color: var(--text); border-color: var(--accent); }
+.sc-jump-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+.sc-card {
+  display: flex; flex-direction: column; gap: 18px; min-height: 340px;
+  padding: 36px 40px; margin-bottom: 20px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  transition: opacity .15s;
+}
+.sc-card.editing { min-height: 0; padding: 32px 40px; border-color: var(--accent); }
+.sc-card.dim { opacity: .55; }
+.sc-card-pos, .sc-card-date { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--sc-muted); }
+.sc-card-pos { letter-spacing: .08em; text-transform: uppercase; }
+.sc-card-date { margin-top: auto; }
+.sc-card-theme { font-size: 30px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+/* pre-wrap : les retours à la ligne saisis sont ceux qu'on lit */
+.sc-card-text { max-width: 680px; font-size: 18px; line-height: 1.75; color: #e4e4e4; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.sc-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sc-nav-btn { max-width: 42%; overflow: hidden; text-overflow: ellipsis; }
+.sc-nav-btn:disabled { background: transparent; border: 1px solid var(--border); color: var(--muted); opacity: 1; }
+.sc-nav-pos { font-family: 'DM Mono', monospace; font-size: 13px; color: #b5b5b5; white-space: nowrap; }
+.sc-keys { margin-top: 16px; text-align: center; font-size: 12px; color: var(--sc-muted); }
+
+.sc-confirm {
+  margin-bottom: 20px; padding: 20px 22px; border-radius: 14px;
+  background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.45);
+}
+.sc-confirm-title { margin-bottom: 6px; font-size: 16px; font-weight: 600; color: #fca5a5; overflow-wrap: anywhere; }
+.sc-confirm p { margin-bottom: 14px; font-size: 14px; line-height: 1.55; color: #e4e4e4; }
+.sc-confirm .review-delete-yes { padding: 10px 18px; font-size: 14px; }
+
+@media (max-width: 640px) {
+  .sc-card, .sc-card.editing { padding: 24px 20px; }
+  .sc-card-theme { font-size: 24px; }
+  .sc-card-text { font-size: 17px; }
+  .sc-input, .sc-textarea { font-size: 16px; }   /* iOS zoome sous 16px */
+  .sc-input.big { font-size: 18px; }
+  .sc-keys { display: none; }                    /* pas de clavier sur téléphone */
+}
 </style>
 </head>
 <body>
@@ -2394,6 +2511,7 @@ tr.row-selected { background: rgba(59,130,246,.05); }
       <button class="qz-tab"        data-tab="progress" role="tab" aria-selected="false">📊 Progress</button>
       <button class="qz-tab"        data-tab="multi"    role="tab" aria-selected="false">👥 Multi</button>
       <button class="qz-tab"        data-tab="grammar"  role="tab" aria-selected="false">📖 Grammaire</button>
+      <button class="qz-tab"        data-tab="storycards" role="tab" aria-selected="false">🗂️ Storycards</button>
     </div>
   </div>
 
@@ -3351,6 +3469,108 @@ tr.row-selected { background: rgba(59,130,246,.05); }
 
   </section>
 
+  <!-- ════════════════════════════════
+       VIEW: STORYCARDS
+  ════════════════════════════════ -->
+  <section class="qz-view" id="view-storycards" role="tabpanel">
+
+    <!-- PANEL 1 : toutes les storycards -->
+    <div id="sc-list">
+      <div class="sc-head">
+        <div>
+          <h2>Your storycards</h2>
+          <p>Short texts to learn by heart, one theme per card.</p>
+        </div>
+        <div class="sc-head-right">
+          <span class="sc-count" id="sc-count"></span>
+          <button class="btn-primary" id="sc-btn-new" disabled>+ New storycard</button>
+        </div>
+      </div>
+
+      <div class="sc-note" id="sc-local-note" style="display:none">
+        Saved on this device only — run <code>storycards_schema.sql</code> in Supabase to sync your storycards across devices. The cards written here will be moved over automatically.
+      </div>
+
+      <!-- Formulaire d'ajout, déplié au-dessus de la grille -->
+      <div class="sc-form" id="sc-form" style="display:none">
+        <div class="sc-form-title">New storycard</div>
+        <div class="sc-field">
+          <label class="sc-label" for="sc-new-theme">Theme</label>
+          <input type="text" id="sc-new-theme" class="sc-input" placeholder="e.g. Presentation" maxlength="120" autocomplete="off">
+        </div>
+        <div class="sc-field">
+          <label class="sc-label" for="sc-new-desc">Description</label>
+          <textarea id="sc-new-desc" class="sc-textarea" rows="8" maxlength="10000" placeholder="The short text you want to study — for example how you introduce yourself."></textarea>
+          <span class="sc-hint">Line breaks are kept when you read the card.</span>
+        </div>
+        <div class="sc-actions">
+          <button class="btn-secondary" id="sc-new-cancel">Cancel</button>
+          <button class="btn-primary" id="sc-new-save">Save storycard</button>
+        </div>
+      </div>
+
+      <div class="sc-grid" id="sc-grid"></div>
+      <div class="sc-state" id="sc-state" style="display:none"></div>
+    </div>
+
+    <!-- PANEL 2 : une storycard — lire, naviguer, modifier, supprimer -->
+    <div id="sc-reader" style="display:none">
+      <div class="sc-bar">
+        <button class="gr-back-btn" id="sc-back">← All storycards</button>
+        <div class="sc-bar-actions" id="sc-bar-actions">
+          <button class="btn-secondary" id="sc-btn-edit">✏️ Edit</button>
+          <button class="btn-ghost sc-btn-danger" id="sc-btn-delete">🗑️ Delete</button>
+        </div>
+        <span class="sc-editing-tag" id="sc-editing-tag" style="display:none"></span>
+      </div>
+
+      <!-- Confirmation en ligne, jamais confirm() : la page tourne en iframe -->
+      <div class="sc-confirm" id="sc-delete-confirm" style="display:none" role="alert">
+        <div class="sc-confirm-title" id="sc-delete-title"></div>
+        <p>The card and its text will be removed for good. This can't be undone.</p>
+        <div class="sc-actions start">
+          <button class="btn-secondary" id="sc-delete-no">Keep it</button>
+          <button class="review-delete-yes" id="sc-delete-yes">🗑️ Delete storycard</button>
+        </div>
+      </div>
+
+      <div class="sc-jump" id="sc-jump"></div>
+
+      <article class="sc-card" id="sc-card">
+        <div class="sc-card-pos" id="sc-card-pos"></div>
+        <h2 class="sc-card-theme" id="sc-card-theme"></h2>
+        <div class="sc-card-text" id="sc-card-text"></div>
+        <div class="sc-card-date" id="sc-card-date"></div>
+      </article>
+
+      <div class="sc-card editing" id="sc-edit" style="display:none">
+        <div class="sc-field">
+          <label class="sc-label" for="sc-edit-theme">Theme</label>
+          <input type="text" id="sc-edit-theme" class="sc-input big" maxlength="120" autocomplete="off">
+        </div>
+        <div class="sc-field">
+          <label class="sc-label" for="sc-edit-desc">Description</label>
+          <textarea id="sc-edit-desc" class="sc-textarea" rows="11" maxlength="10000"></textarea>
+        </div>
+        <div class="sc-actions split">
+          <button class="btn-ghost sc-btn-danger" id="sc-edit-delete">🗑️ Delete storycard</button>
+          <div class="sc-actions-right">
+            <button class="btn-secondary" id="sc-edit-cancel">Cancel</button>
+            <button class="btn-primary" id="sc-edit-save">Save changes</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sc-nav" id="sc-nav">
+        <button class="btn-secondary sc-nav-btn" id="sc-prev">← Previous</button>
+        <span class="sc-nav-pos" id="sc-nav-pos"></span>
+        <button class="btn-primary sc-nav-btn" id="sc-next">Next →</button>
+      </div>
+      <p class="sc-keys" id="sc-keys"></p>
+    </div>
+
+  </section>
+
 
 </main>
 
@@ -3615,6 +3835,8 @@ let reviewIndex = 0;
   const { data: { user } } = await window.sb.auth.getUser();
   if (!user) return;
   currentUser = user;
+  // Onglet Storycards ouvert avant la fin du boot : son chargement attendait l'utilisateur
+  if (document.getElementById('view-storycards')?.classList.contains('active')) scOpenTab();
   await Promise.all([loadVocab(), loadProgress()]);
   renderVocab();
   renderProgress();
@@ -7171,6 +7393,9 @@ function switchTab(tabId) {
   if (tabId === 'multi') {
     multiInit();
   }
+  if (tabId === 'storycards') {
+    scOpenTab();
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -7319,6 +7544,453 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
 }
+
+/* ═══════════════════════════════════════════════════════════
+   STORYCARDS
+   ───────────────────────────────────────────────────────────
+   Textes courts à apprendre par cœur : un thème, une description (ex. :
+   « Presentation » — le texte pour se présenter). Deux panneaux : la grille
+   de toutes les cartes, puis le lecteur d'une carte, d'où l'on passe à la
+   précédente / suivante, modifie ou supprime.
+
+   Table Supabase `storycards` (storycards_schema.sql, lancée à la main).
+   Sans elle, le module vit dans le localStorage de ce navigateur et le dit ;
+   les cartes écrites là montent en base au premier chargement réussi.
+═══════════════════════════════════════════════════════════ */
+const SC_LOCAL_KEY = 'lazypo_storycards';
+const SC_COLS = 'id, theme, description, created_at, updated_at';
+
+let scCards = [];          // triées par création : la plus ancienne est la carte 01
+let scLoaded = false;
+let scLoading = null;      // chargement en cours — jamais deux à la fois (la migration locale doublerait les cartes)
+let scLoadError = false;
+let scLocalMode = false;   // table absente : ce navigateur seulement
+let scIndex = -1;          // carte ouverte dans le lecteur ; -1 = la grille
+let scFormOpen = false;
+let scEditing = false;
+let scDeleting = false;
+let scBusy = false;        // une écriture court : un double clic n'en envoie pas une seconde
+let scDiscardArmedAt = 0;
+
+const scEl = id => document.getElementById(id);
+
+function scTableMissing(error) {
+  const msg = ((error && error.message) || '') + ' ' + ((error && error.details) || '');
+  return !!error && (error.code === 'PGRST205' || error.code === '42P01'
+    || (/storycards/i.test(msg) && /(does not exist|could not find|schema cache)/i.test(msg)));
+}
+
+function scSort() {
+  scCards.sort((a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0)
+    || String(a.id).localeCompare(String(b.id)));
+}
+
+function scFmtDate(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/* ── Repli localStorage — chaque carte porte son user_id : deux comptes sur le
+   même navigateur ne se mélangent pas, et rien ne monte dans le mauvais compte ── */
+function scLocalAll() {
+  try {
+    const a = JSON.parse(localStorage.getItem(SC_LOCAL_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(c => c && c.id) : [];
+  } catch (_) { return []; }
+}
+function scLocalMine() { return scLocalAll().filter(c => c.user_id === currentUser.id); }
+function scLocalSave(mine) {
+  try {
+    const all = scLocalAll().filter(c => c.user_id !== currentUser.id).concat(mine);
+    if (all.length) localStorage.setItem(SC_LOCAL_KEY, JSON.stringify(all));
+    else localStorage.removeItem(SC_LOCAL_KEY);
+    return true;
+  } catch (_) { return false; }
+}
+
+/* ── Chargement ── */
+async function scLoad() {
+  if (!currentUser || !window.sb) return;
+  let res;
+  try {
+    res = await window.sb.from('storycards').select(SC_COLS)
+      .eq('user_id', currentUser.id).order('created_at', { ascending: true });
+  } catch (e) { res = { error: e }; }
+  if (res.error) {
+    if (scTableMissing(res.error)) {
+      scLocalMode = true; scCards = scLocalMine(); scLoaded = true;
+    } else {
+      // Réseau, session… : surtout pas le repli local, qui afficherait une liste vide
+      console.warn('[storycards] load', res.error);
+      scLoadError = true; scCards = [];
+    }
+  } else {
+    scLocalMode = false; scCards = res.data || []; scLoaded = true;
+    await scMigrateLocal();
+  }
+  scSort();
+}
+
+/* La table vient d'apparaître : les cartes écrites en local montent en base, une fois. */
+async function scMigrateLocal() {
+  const mine = scLocalMine();
+  if (!mine.length) return;
+  const rows = mine.map(c => ({
+    user_id: currentUser.id, theme: c.theme, description: c.description || '',
+    created_at: c.created_at, updated_at: c.updated_at || c.created_at,
+  }));
+  let res;
+  try { res = await window.sb.from('storycards').insert(rows).select(SC_COLS); }
+  catch (e) { res = { error: e }; }
+  if (res.error || !res.data || !res.data.length) return;   // on réessaiera au prochain chargement
+  scLocalSave([]);
+  scCards = scCards.concat(res.data);
+  showToast(res.data.length + (res.data.length === 1 ? ' storycard' : ' storycards') + ' from this device now synced');
+}
+
+/* ── Écritures — .select() partout : sans lui un refus RLS (0 ligne, 0 erreur)
+   ressemble à un succès ── */
+async function scCreate(theme, description) {
+  if (scLocalMode) {
+    const now = new Date().toISOString();
+    const card = {
+      id: 'local-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      user_id: currentUser.id, theme, description, created_at: now, updated_at: now,
+    };
+    if (!scLocalSave(scCards.concat(card))) { showToast('Not saved — this browser refused to store the card'); return null; }
+    return card;
+  }
+  let res;
+  try { res = await window.sb.from('storycards').insert({ user_id: currentUser.id, theme, description }).select(SC_COLS); }
+  catch (e) { res = { error: e }; }
+  if (res.error) { showToast('Storycard not saved: ' + (res.error.message || 'unknown error')); return null; }
+  if (!res.data || !res.data.length) { showToast('Storycard not saved — check the Supabase RLS policies'); return null; }
+  return res.data[0];
+}
+
+async function scUpdate(card, theme, description) {
+  const patch = { theme, description, updated_at: new Date().toISOString() };
+  if (scLocalMode) {
+    if (!scLocalSave(scCards.map(c => c === card ? { ...c, ...patch } : c))) {
+      showToast('Not saved — this browser refused to store the card'); return false;
+    }
+  } else {
+    let res;
+    try {
+      res = await window.sb.from('storycards').update(patch)
+        .eq('id', card.id).eq('user_id', currentUser.id).select('id');
+    } catch (e) { res = { error: e }; }
+    if (res.error) { showToast('Changes not saved: ' + (res.error.message || 'unknown error')); return false; }
+    if (!res.data || !res.data.length) { showToast('Changes not saved — check the Supabase RLS policies'); return false; }
+  }
+  Object.assign(card, patch);
+  return true;
+}
+
+async function scRemove(card) {
+  if (scLocalMode) {
+    if (!scLocalSave(scCards.filter(c => c !== card))) { showToast('Not deleted — this browser refused the change'); return false; }
+    return true;
+  }
+  let res;
+  try {
+    res = await window.sb.from('storycards').delete()
+      .eq('id', card.id).eq('user_id', currentUser.id).select('id');
+  } catch (e) { res = { error: e }; }
+  if (res.error) { showToast('Not deleted: ' + (res.error.message || 'unknown error')); return false; }
+  if (!res.data || !res.data.length) { showToast('Not deleted — check the Supabase RLS policies'); return false; }
+  return true;
+}
+
+/* ── Rendu ── */
+function scRender() {
+  const inReader = scIndex >= 0 && scIndex < scCards.length;
+  if (!inReader) scIndex = -1;
+  scEl('sc-list').style.display   = inReader ? 'none' : '';
+  scEl('sc-reader').style.display = inReader ? '' : 'none';
+  if (inReader) scRenderReader(); else scRenderList();
+}
+
+function scRenderList() {
+  const n = scCards.length;
+  scEl('sc-btn-new').disabled = !scLoaded;
+  scEl('sc-btn-new').style.display = scFormOpen ? 'none' : '';
+  scEl('sc-count').textContent = scLoaded ? n + (n === 1 ? ' storycard' : ' storycards') : '';
+  scEl('sc-local-note').style.display = scLoaded && scLocalMode ? '' : 'none';
+  scEl('sc-form').style.display = scFormOpen ? '' : 'none';
+
+  scEl('sc-grid').innerHTML = scCards.map((c, i) => `
+    <button type="button" class="sc-tile" data-sc-open="${i}">
+      <span class="sc-tile-num">${String(i + 1).padStart(2, '0')}</span>
+      <span class="sc-tile-theme">${escHtml(c.theme)}</span>
+      <span class="sc-tile-text">${escHtml(c.description)}</span>
+      <span class="sc-tile-date">Updated ${escHtml(scFmtDate(c.updated_at || c.created_at))}</span>
+    </button>`).join('');
+
+  let msg = '';
+  if (scLoadError)        msg = 'Your storycards could not be loaded.<br><button type="button" class="btn-secondary" id="sc-retry">Try again</button>';
+  else if (!scLoaded)     msg = 'Loading your storycards…';
+  else if (!n && !scFormOpen) msg = 'No storycard yet.<br>Add a theme and the short text you want to learn — for example how you introduce yourself.';
+  scEl('sc-state').innerHTML = msg;
+  scEl('sc-state').style.display = msg ? '' : 'none';
+}
+
+function scRenderReader() {
+  const card = scCards[scIndex];
+  if (!card) { scIndex = -1; scRender(); return; }
+  const n = scCards.length;
+  const pos = (scIndex + 1) + ' / ' + n;
+
+  scEl('sc-card-pos').textContent   = 'Storycard ' + pos;
+  scEl('sc-card-theme').textContent = card.theme;
+  scEl('sc-card-text').textContent  = card.description;
+  scEl('sc-card-date').textContent  = 'Updated ' + scFmtDate(card.updated_at || card.created_at);
+
+  // Lecture ou modification : la carte devient éditable en place, sans navigation autour
+  scEl('sc-card').style.display        = scEditing ? 'none' : '';
+  scEl('sc-edit').style.display        = scEditing ? '' : 'none';
+  scEl('sc-bar-actions').style.display = scEditing ? 'none' : '';
+  scEl('sc-editing-tag').style.display = scEditing ? '' : 'none';
+  scEl('sc-editing-tag').textContent   = 'Editing storycard ' + pos;
+  scEl('sc-nav').style.display         = scEditing ? 'none' : '';
+  scEl('sc-jump').style.display        = scEditing || n < 2 ? 'none' : '';
+  scEl('sc-keys').textContent = scEditing
+    ? 'Escape cancels, Ctrl/⌘ + Enter saves. Nothing is saved until you press Save changes.'
+    : (n > 1 ? 'The ← and → keys also move between cards.' : '');
+
+  // Confirmation de suppression : la carte s'estompe derrière
+  scEl('sc-delete-confirm').style.display = scDeleting ? '' : 'none';
+  scEl('sc-delete-title').textContent = 'Delete “' + card.theme + '”?';
+  scEl('sc-card').classList.toggle('dim', scDeleting);
+  scEl('sc-edit').classList.toggle('dim', scDeleting);
+
+  scEl('sc-jump').innerHTML = scCards.map((c, i) => `
+    <button type="button" class="sc-jump-btn${i === scIndex ? ' active' : ''}" data-sc-go="${i}"
+      ${i === scIndex ? 'aria-current="true"' : ''} title="${escHtml(c.theme)}">${escHtml(c.theme)}</button>`).join('');
+
+  const prev = scCards[scIndex - 1], next = scCards[scIndex + 1];
+  scEl('sc-prev').disabled = !prev;
+  scEl('sc-prev').textContent = prev ? '← ' + prev.theme : '← Previous';
+  scEl('sc-next').disabled = !next;
+  scEl('sc-next').textContent = next ? next.theme + ' →' : 'Next →';
+  scEl('sc-nav-pos').textContent = pos;
+}
+
+/* ── Ouverture de l'onglet ── */
+async function scOpenTab() {
+  if (!scLoaded && !scLoading) {
+    scLoadError = false;
+    scLoading = scLoad().finally(() => { scLoading = null; });
+  }
+  scRender();
+  if (!scLoading) return;
+  await scLoading;
+  scRender();
+}
+
+/* Un texte long ne se perd pas sur un clic : le premier Cancel / Escape prévient,
+   le second (dans les 5 s) abandonne. Jamais de confirm() — iframe Jarvis. */
+function scCanDiscard(dirty) {
+  if (!dirty) return true;
+  if (Date.now() - scDiscardArmedAt < 5000) { scDiscardArmedAt = 0; return true; }
+  scDiscardArmedAt = Date.now();
+  showToast('Unsaved text — do it again to discard');
+  return false;
+}
+
+/* ── Ajouter ── */
+function scOpenForm() {
+  if (!scLoaded) return;
+  scFormOpen = true;
+  scRenderList();
+  scEl('sc-new-theme').focus();
+}
+
+function scCloseForm(force) {
+  const dirty = !!(scEl('sc-new-theme').value.trim() || scEl('sc-new-desc').value.trim());
+  if (force !== true && !scCanDiscard(dirty)) return;
+  scEl('sc-new-theme').value = '';
+  scEl('sc-new-desc').value = '';
+  scFormOpen = false;
+  scRenderList();
+}
+
+async function scSaveNew() {
+  if (scBusy) return;
+  const themeEl = scEl('sc-new-theme'), descEl = scEl('sc-new-desc');
+  const theme = themeEl.value.trim(), description = descEl.value.trim();
+  if (!theme || !description) {
+    showToast('Add a theme and a description');
+    (theme ? descEl : themeEl).focus();
+    return;
+  }
+  scBusy = true; scEl('sc-new-save').disabled = true;
+  const card = await scCreate(theme, description);
+  scBusy = false; scEl('sc-new-save').disabled = false;
+  if (!card) return;
+  scCards.push(card);
+  scSort();
+  scCloseForm(true);
+  // La carte s'ouvre telle qu'elle se lira — retours à la ligne compris
+  scIndex = scCards.indexOf(card);
+  scEditing = false; scDeleting = false;
+  scRender();
+  showToast('Storycard added');
+}
+
+/* ── Lire et naviguer ── */
+function scOpenCard(i) {
+  if (i < 0 || i >= scCards.length) return;
+  scIndex = i; scEditing = false; scDeleting = false;
+  scRender();
+}
+
+function scGo(i) {
+  if (scEditing || i < 0 || i >= scCards.length || i === scIndex) return;
+  scIndex = i; scDeleting = false;
+  scRenderReader();
+}
+
+function scEditDirty() {
+  const card = scCards[scIndex];
+  return !!card && scEditing
+    && (scEl('sc-edit-theme').value.trim() !== card.theme || scEl('sc-edit-desc').value.trim() !== card.description);
+}
+
+function scBack() {
+  if (!scCanDiscard(scEditDirty())) return;
+  scIndex = -1; scEditing = false; scDeleting = false;
+  scRender();
+}
+
+/* ── Modifier ── */
+function scStartEdit() {
+  const card = scCards[scIndex];
+  if (!card) return;
+  scEl('sc-edit-theme').value = card.theme;
+  scEl('sc-edit-desc').value  = card.description;
+  scEditing = true; scDeleting = false;
+  scRenderReader();
+  scEl('sc-edit-theme').focus();
+}
+
+function scCancelEdit() {
+  if (!scCanDiscard(scEditDirty())) return;
+  scEditing = false; scDeleting = false;
+  scRenderReader();
+}
+
+async function scSaveEdit() {
+  const card = scCards[scIndex];
+  if (scBusy || !card) return;
+  const themeEl = scEl('sc-edit-theme'), descEl = scEl('sc-edit-desc');
+  const theme = themeEl.value.trim(), description = descEl.value.trim();
+  if (!theme || !description) {
+    showToast('A storycard needs a theme and a description');
+    (theme ? descEl : themeEl).focus();
+    return;
+  }
+  if (theme !== card.theme || description !== card.description) {
+    scBusy = true; scEl('sc-edit-save').disabled = true;
+    const ok = await scUpdate(card, theme, description);
+    scBusy = false; scEl('sc-edit-save').disabled = false;
+    if (!ok) return;                    // les champs restent ouverts, rien n'est perdu
+    showToast('Storycard updated');
+  }
+  scEditing = false; scDeleting = false;
+  scRenderReader();
+}
+
+/* ── Supprimer — confirmée en ligne ; le focus va sur « Keep it », l'option sûre :
+   un Entrée réflexe garde la carte ── */
+function scAskDelete() {
+  if (!scCards[scIndex]) return;
+  scDeleting = true;
+  scRenderReader();
+  scEl('sc-delete-no').focus();
+}
+
+function scCancelDelete() {
+  scDeleting = false;
+  scRenderReader();
+}
+
+async function scConfirmDelete() {
+  const card = scCards[scIndex];
+  if (scBusy || !card) return;
+  scBusy = true; scEl('sc-delete-yes').disabled = true;
+  const ok = await scRemove(card);
+  scBusy = false; scEl('sc-delete-yes').disabled = false;
+  if (!ok) return;
+  scCards = scCards.filter(c => c !== card);
+  scEditing = false; scDeleting = false;
+  // La suivante prend sa place ; la dernière supprimée ramène à la précédente, puis à la grille
+  scIndex = scCards.length ? Math.min(scIndex, scCards.length - 1) : -1;
+  scRender();
+  showToast('Storycard deleted');
+}
+
+/* ── Événements ── */
+scEl('sc-btn-new').addEventListener('click', scOpenForm);
+scEl('sc-new-cancel').addEventListener('click', () => scCloseForm());
+scEl('sc-new-save').addEventListener('click', scSaveNew);
+scEl('sc-grid').addEventListener('click', e => {
+  const tile = e.target.closest('[data-sc-open]');
+  if (tile) scOpenCard(Number(tile.dataset.scOpen));
+});
+scEl('sc-state').addEventListener('click', e => { if (e.target.id === 'sc-retry') scOpenTab(); });
+scEl('sc-back').addEventListener('click', scBack);
+scEl('sc-btn-edit').addEventListener('click', scStartEdit);
+scEl('sc-btn-delete').addEventListener('click', scAskDelete);
+scEl('sc-edit-delete').addEventListener('click', scAskDelete);
+scEl('sc-edit-cancel').addEventListener('click', scCancelEdit);
+scEl('sc-edit-save').addEventListener('click', scSaveEdit);
+scEl('sc-delete-no').addEventListener('click', scCancelDelete);
+scEl('sc-delete-yes').addEventListener('click', scConfirmDelete);
+scEl('sc-prev').addEventListener('click', () => scGo(scIndex - 1));
+scEl('sc-next').addEventListener('click', () => scGo(scIndex + 1));
+scEl('sc-jump').addEventListener('click', e => {
+  const pill = e.target.closest('[data-sc-go]');
+  if (pill) scGo(Number(pill.dataset.scGo));
+});
+
+/* Clavier dans les champs : Escape annule, Ctrl/⌘ + Entrée enregistre, Entrée dans
+   le thème passe à la description. stopPropagation : une frappe ici ne doit jamais
+   atteindre un autre raccourci de la page. */
+['sc-new-theme', 'sc-new-desc', 'sc-edit-theme', 'sc-edit-desc'].forEach(id => {
+  scEl(id).addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.isComposing) return;
+    const isNew = id.startsWith('sc-new');
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (isNew) scCloseForm(); else scCancelEdit();
+    } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      if (isNew) scSaveNew(); else scSaveEdit();
+    } else if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+      e.preventDefault();
+      scEl(isNew ? 'sc-new-desc' : 'sc-edit-desc').focus();
+    }
+  });
+});
+
+/* Clavier hors champs : ← → entre les cartes du lecteur, Escape referme ce qui est ouvert */
+document.addEventListener('keydown', e => {
+  if (e.isComposing || !scEl('view-storycards').classList.contains('active')) return;
+  if (e.key === 'Escape') {
+    if (scDeleting) scCancelDelete();
+    else if (scIndex >= 0 && scEditing) scCancelEdit();
+    else if (scIndex < 0 && scFormOpen) scCloseForm();
+    return;
+  }
+  if (scIndex < 0 || scEditing || scDeleting) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+  if (e.key === 'ArrowLeft')       { e.preventDefault(); scGo(scIndex - 1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); scGo(scIndex + 1); }
+});
 
 /* ═══════════════════════════════════════════════════════════
    MODULE VERBES IRRÉGULIERS NL

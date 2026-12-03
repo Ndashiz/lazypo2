@@ -27,13 +27,14 @@ Dépendances chargées par `quiz.html` : `session.js`, `demo.js`, `vocab_import_
 
 ## 2. Vue d'ensemble
 
-Le Knowledge Quiz est un entraîneur bilingue avec **5 onglets** dans `quiz.html` :
+Le Knowledge Quiz est un entraîneur bilingue avec **6 onglets** dans `quiz.html` :
 
 1. **🧠 Quiz** — **séance du jour** composée par le moteur d'apprentissage (parcours de chaque mot, un mot une seule fois par série, régulateur du nombre de nouveaux mots), ou **entraînement libre** réglé à la main (§4, §5).
 2. **📚 Vocabulary** — gestion du vocabulaire perso + mots système, import/export Excel.
 3. **📊 Progress** — stats, heatmap, graphiques, détail XP.
 4. **🌍 Multi** — fil social, classement, Challenge Back, réactions.
 5. **📖 Grammaire** — 23 chapitres de grammaire NL : théorie + exercices notés (voir §12).
+6. **🗂️ Storycards** — textes courts à apprendre par cœur, un thème par carte : ajouter, relire en passant d'une carte à l'autre, modifier, supprimer (voir §12bis).
 
 Les **verbes irréguliers NL** ne sont plus un onglet : ils sont devenus le chapitre 23 du module Grammaire (`isVerbesModule` → `grShowVerbesEmbed()`), qui réutilise l'entraîneur de conjugaison existant.
 
@@ -100,6 +101,10 @@ Caractéristiques clés : répétition espacée à étapes (réception puis prod
 
 **`profiles`** — `username`, `avatar_url` (affichage classement & fil).
 
+**`storycards`** — les storycards (migration `storycards_schema.sql`, §12bis)
+- `id`, `user_id`, `theme` (1 à 120 caractères), `description` (10 000 au plus), `created_at`, `updated_at`
+- L'ordre d'affichage est `created_at` croissant : la plus ancienne est la carte 01. RLS `own_storycards`.
+
 ### localStorage
 
 | Clé | Contenu |
@@ -109,6 +114,7 @@ Caractéristiques clés : répétition espacée à étapes (réception puis prod
 | `lazypo_new_intro` | `{date (locale), count}` — nouveaux mots introduits aujourd'hui sur cet appareil. Repli seulement : la base (`first_tested`, `quiz_answers`) compte tous les appareils. |
 | `lazypo_srs_settings` | Copie locale de `quiz_settings` — repli si la table n'existe pas. |
 | `lazypo_quiz_setup_mode` | `daily` ou `free` : dernier type de séance choisi. |
+| `lazypo_storycards` | Storycards `[{id, user_id, theme, description, created_at, updated_at}]` — repli seulement, tant que la table `storycards` n'existe pas (§12bis). Vidée dès que les cartes sont montées en base. |
 | `lazypo:lastActivity` | Timestamp d'activité (timeout de session). |
 
 ---
@@ -660,12 +666,12 @@ let vocabDirty = false      // mot corrigé/flaggé en review → recharger plus
 
 ```
 quiz.html (SPA, vanilla JS, CSS variables, sans framework)
- ├─ 5 onglets : Quiz | Vocab | Progress | Multi | Grammaire
+ ├─ 6 onglets : Quiz | Vocab | Progress | Multi | Grammaire | Storycards
  │                                                └─ ch.23 → entraîneur verbes NL
- ├─ État : vocab[], progress{}, grProgress{}, session
+ ├─ État : vocab[], progress{}, grProgress{}, scCards[], session
  └─ Intégrations : Supabase, XLSX.js, Pravatar
         │
-Supabase ── Auth · 10 tables + RLS · Storage (avatars)
+Supabase ── Auth · 11 tables + RLS · Storage (avatars)
         │
 Cloudflare Worker ── CSP + headers · quiz.html NON gardé (PUBLIC_PAGES)
         │
@@ -719,6 +725,69 @@ Normalisation : trim, minuscules, espaces multiples réduits, apostrophes typogr
 
 ---
 
+## 12bis. Module Storycards
+
+Onglet **🗂️ Storycards** — des textes courts à apprendre par cœur, un thème par carte. Exemple :
+le thème « Presentation » et le texte pour se présenter. Pas de quiz, pas d'XP, pas de SRS : on
+écrit, on relit, on corrige. Tout est inline dans `quiz.html` (préfixe `sc` : `#sc-…`, `.sc-…`,
+`scXxx()`).
+
+### UI — 2 panneaux
+
+1. **Grille** (`#sc-list`) — une tuile par carte : numéro, thème, trois lignes du texte, date de
+   mise à jour. Bouton **+ New storycard** : le formulaire (Theme, Description) se déplie
+   au-dessus de la grille. Une carte enregistrée s'ouvre aussitôt dans le lecteur, telle qu'elle
+   se lira.
+2. **Lecteur** (`#sc-reader`) — une carte en grand, retours à la ligne conservés
+   (`white-space: pre-wrap`). On passe d'une carte à l'autre par **précédent / suivant** (chaque
+   bouton porte le thème de la carte voisine), par la rangée de **pastilles** (un thème = un
+   saut direct) ou par les touches **← →**. **✏️ Edit** rend la carte éditable en place ;
+   **🗑️ Delete** ouvre une confirmation en ligne.
+
+### Données
+
+- Table `storycards` (§3), une ligne par carte, RLS `own_storycards`. Ordre = `created_at`
+  croissant, donc un numéro ne bouge que si une carte plus ancienne est supprimée.
+- **Chargement à la première ouverture de l'onglet** (`scOpenTab()` → `scLoad()`), pas au boot.
+  Si l'onglet est ouvert avant que `currentUser` existe, l'init le relance.
+- **Sans la migration** `storycards_schema.sql` : repli sur le localStorage (`lazypo_storycards`),
+  annoncé par un bandeau ambre. Le repli ne se déclenche **que** si la table manque
+  (`scTableMissing()` : `PGRST205` / `42P01`). Toute autre erreur (réseau, session) affiche
+  « could not be loaded » + **Try again** — surtout pas une liste locale vide, qui ferait croire
+  que les cartes ont disparu.
+- **Montée en base** (`scMigrateLocal()`) : au premier chargement réussi après la migration, les
+  cartes locales de l'utilisateur sont insérées avec leurs dates, puis le local est vidé. Chaque
+  carte locale porte son `user_id` : deux comptes sur le même navigateur ne se mélangent pas.
+  `scLoading` empêche deux chargements simultanés, qui doubleraient les cartes.
+
+### Contraintes d'implémentation
+
+- **Jamais de modale ni de `confirm()`** — la page tourne en iframe chez Jarvis (§7bis). Le
+  formulaire, l'édition et la confirmation de suppression se déplient dans la page.
+- **Suppression** : le focus va sur **Keep it**, l'option sûre — un `Entrée` réflexe garde la
+  carte. Après suppression, la carte suivante prend la place ; la dernière ramène à la
+  précédente, puis à la grille.
+- **`.select()` après chaque écriture** + garde 0-ligne : sans lui un refus RLS ressemble à un
+  succès. `scBusy` et le bouton désactivé évitent le double envoi.
+- **Texte non enregistré** (`scCanDiscard()`) : le premier Cancel / Escape / retour prévient par
+  un toast, le second dans les 5 s abandonne. Un échec d'écriture laisse les champs ouverts.
+- **Clavier** : dans un champ, `Escape` annule, `Ctrl/⌘ + Entrée` enregistre, `Entrée` dans le
+  thème passe à la description ; `stopPropagation()` pour qu'une frappe n'atteigne aucun autre
+  raccourci. Les flèches ← → ne naviguent que dans le lecteur, hors édition, hors champ de saisie.
+- Thème et description sont **obligatoires** et rognés (`trim()`), toujours rendus par
+  `textContent` ou `escHtml()`.
+
+| Fonction | Rôle |
+|----------|------|
+| `scOpenTab()` / `scLoad()` | Ouverture de l'onglet, chargement unique, bascule en repli local si la table manque. |
+| `scMigrateLocal()` | Monte les cartes locales en base, une fois. |
+| `scCreate()` / `scUpdate()` / `scRemove()` | Écritures — base ou localStorage selon `scLocalMode`. |
+| `scRender()` / `scRenderList()` / `scRenderReader()` | Grille ou lecteur ; le lecteur gère lecture, édition et confirmation. |
+| `scGo(i)` / `scOpenCard(i)` | Navigation entre cartes. |
+| `scCanDiscard(dirty)` | Garde en deux temps contre la perte d'un texte non enregistré. |
+
+---
+
 ## 13. Embed Jarvis
 
 `quiz.html` est encadré en iframe par le front Jarvis (`jarvis.ndashiz.be` → `ndashiz.be/lazypo2/quiz.html`) : **cross-origin mais same-site**, donc les deux partagent la partition de stockage.
@@ -756,6 +825,10 @@ Côté Worker : `frame-ancestors 'self' https://jarvis.ndashiz.be`, `X-Frame-Opt
 ## 14. Historique git (thèmes principaux)
 
 Commits notables (récent → ancien) :
+
+**Storycards (décembre 2026)**
+
+- Onglet 🗂️ Storycards : textes à apprendre par cœur, un thème par carte — grille, lecteur avec précédent / suivant, modification et suppression en ligne — `storycards_schema.sql`, repli localStorage sans la migration
 
 **Moteur d'apprentissage v2 (octobre 2026)**
 
