@@ -2532,7 +2532,7 @@ select.vg-input { cursor: pointer; }
 .vg-row { display: grid; gap: 10px; align-items: center; padding: 12px 18px; border-bottom: 1px solid #1f1f1f; font-family: 'DM Mono', monospace; font-size: 14px; }
 .vg-row:last-child { border-bottom: none; }
 .vg-row.head { padding: 13px 18px; border-bottom: 1px solid var(--border2); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--vg-muted); }
-.vg-cols-list   { grid-template-columns: 1.1fr 1.5fr 1fr 1fr 1fr 1.2fr .8fr; }
+.vg-cols-list   { grid-template-columns: 1.15fr 1.5fr 1fr 1fr 1fr 1.2fr .95fr 32px; }
 .vg-cols-quiz   { grid-template-columns: 1fr 1.4fr 1fr 1fr 1.2fr 1fr; }
 .vg-cols-result { grid-template-columns: 1fr 1.3fr 1fr 1fr 1.2fr 1fr .8fr; align-items: start; line-height: 1.5; }
 .vg-row.head.vg-cols-result { align-items: center; }
@@ -2548,6 +2548,47 @@ select.vg-input { cursor: pointer; }
 .vg-cell.sans { font-family: 'DM Sans', sans-serif; }
 .vg-cell-lbl { display: none; margin-bottom: 4px; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--vg-muted); }
 .vg-empty { padding: 28px 18px; text-align: center; font-size: 14px; color: var(--vg-soft); }
+.vg-tools-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.vg-tools-right .vg-count { padding-bottom: 0; }
+.vg-tools-right .vg-btn-quiet { min-height: 44px; }
+.vg-btn-quiet[aria-pressed="true"] { color: var(--text); background: var(--surface2); border-color: var(--accent); }
+
+/* Liste : un verbe se déplie sur ses phrases d'exemple, ✕ le retire de la liste */
+.vg-inf-btn {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; background: none; border: none;
+  color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 4px;
+}
+.vg-inf-btn:hover { color: var(--accent2); }
+.vg-inf-btn:focus-visible, .vg-del:focus-visible, .vg-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vg-caret { display: inline-block; font-size: 10px; color: var(--vg-muted); transition: transform .15s; }
+.vg-row.open .vg-caret { transform: rotate(90deg); }
+.vg-row.open { border-bottom-color: transparent; padding-bottom: 6px; }
+.vg-del {
+  display: grid; place-items: center; width: 32px; height: 32px; background: none;
+  border: 1px solid transparent; border-radius: 7px; color: var(--vg-muted); font-size: 13px; cursor: pointer;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.vg-del:hover { color: #fca5a5; border-color: rgba(239,68,68,.4); background: rgba(239,68,68,.08); }
+.vg-ex { padding: 2px 18px 14px 36px; border-bottom: 1px solid #1f1f1f; }
+.vg-ex ul, ul.vg-res-ex { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.vg-ex li, .vg-res-ex li { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: baseline; font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.5; color: #d4d4d4; }
+.vg-ex-lbl { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--vg-muted); }
+.vg-ex-word { font-weight: 700; color: var(--text); }
+.vg-ex-word.ovt { color: #93c5fd; }
+.vg-ex-word.vtt { color: #86efac; }
+ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
+.vg-res-ex li { font-size: 13px; color: var(--vg-soft); }
+
+.vg-removed { margin-top: 16px; padding: 14px 16px; background: var(--surface); border: 1px dashed var(--border2); border-radius: 12px; }
+.vg-removed-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--vg-soft); }
+.vg-removed-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.vg-chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; min-height: 36px;
+  background: var(--surface2); border: 1px solid var(--border2); border-radius: 999px;
+  color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.vg-chip:hover { border-color: var(--accent); background: #232323; }
+.vg-chip span { font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--accent2); }
 
 .vg-settings { display: flex; gap: 28px; flex-wrap: wrap; padding: 18px 20px; margin-bottom: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
 .vg-setting { display: flex; flex-direction: column; gap: 8px; }
@@ -2582,9 +2623,22 @@ select.vg-input { cursor: pointer; }
 #vg-result .vg-actions { margin-top: 16px; }
 
 @media (max-width: 720px) {
-  /* Quiz et correction : une fiche par verbe, deux cases par ligne */
-  #vg-quiz .vg-table-inner, #vg-result .vg-table-inner { min-width: 0; }
-  #vg-quiz .vg-row.head, #vg-result .vg-row.head { display: none; }
+  /* Liste, quiz et correction : une fiche par verbe au lieu d'une ligne à faire défiler */
+  #view-verbes .vg-table-inner { min-width: 0; }
+  #view-verbes .vg-row.head { display: none; }
+  .vg-cols-list { grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 14px; align-items: start; }
+  .vg-cols-list .vg-inf { grid-row: 1; grid-column: 1 / 3; font-size: 17px; }
+  .vg-cols-list .vg-del-cell { grid-row: 1; grid-column: 3; justify-self: end; }
+  .vg-cols-list .vg-trad { grid-column: 1 / -1; font-size: 14px; }
+  .vg-cols-list .vg-vtt { grid-column: 1 / 3; }
+  .vg-cols-list [data-l]::before {
+    content: attr(data-l); display: block; margin-bottom: 2px; font-family: 'DM Mono', monospace;
+    font-size: 10px; font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--vg-muted);
+  }
+  .vg-del { width: 40px; height: 40px; }
+  .vg-ex { padding: 0 14px 14px; }
+  .vg-ex li, .vg-res-ex li { grid-template-columns: 1fr; gap: 0; }
+  .vg-tools-right { width: 100%; justify-content: space-between; }
   .vg-cols-quiz, .vg-cols-result { grid-template-columns: 1fr 1fr; gap: 12px 10px; padding: 16px 14px; }
   .vg-cols-quiz .vg-inf, .vg-cols-result .vg-inf { grid-column: 1 / -1; font-size: 19px; }
   .vg-cols-quiz .vg-cell.wide, .vg-cols-result .vg-cell.wide { grid-column: 1 / -1; }
@@ -3701,7 +3755,10 @@ select.vg-input { cursor: pointer; }
           <label class="vg-lbl" for="vg-search-input">Chercher</label>
           <input class="vg-input" type="search" id="vg-search-input" placeholder="Un verbe ou sa traduction…" autocomplete="off" autocapitalize="off" spellcheck="false">
         </div>
-        <span class="vg-count" id="vg-count" aria-live="polite"></span>
+        <div class="vg-tools-right">
+          <button type="button" class="vg-btn-quiet" id="vg-ex-all" aria-pressed="false">Afficher les exemples</button>
+          <span class="vg-count" id="vg-count" aria-live="polite"></span>
+        </div>
       </div>
       <div class="vg-table">
         <div class="vg-table-inner" role="table" aria-label="Verbes irréguliers néerlandais">
@@ -3713,10 +3770,22 @@ select.vg-input { cursor: pointer; }
             <span role="columnheader">O.V.T. pl.</span>
             <span role="columnheader">V.T.T. (participe)</span>
             <span role="columnheader">Aux.</span>
+            <span role="columnheader"><span class="vg-sr">Supprimer</span></span>
           </div>
           <div id="vg-list-rows" role="rowgroup"></div>
           <p class="vg-empty" id="vg-list-empty" hidden></p>
         </div>
+      </div>
+      <p class="vg-hint">Clique sur un verbe pour voir ses phrases d'exemple. ✕ le supprime de ta liste et des quiz ; il reste restaurable.</p>
+      <div class="vg-removed" id="vg-removed" hidden>
+        <div class="vg-removed-bar">
+          <span id="vg-removed-count"></span>
+          <div class="vg-actions">
+            <button type="button" class="vg-btn-quiet" id="vg-removed-toggle" aria-expanded="false" aria-controls="vg-removed-list">Voir</button>
+            <button type="button" class="vg-btn-quiet" id="vg-removed-all">Tout restaurer</button>
+          </div>
+        </div>
+        <div class="vg-removed-list" id="vg-removed-list" hidden></div>
       </div>
     </div>
 
@@ -3729,7 +3798,7 @@ select.vg-input { cursor: pointer; }
             <button type="button" class="qz-pill active" data-n="5"  aria-pressed="true">5</button>
             <button type="button" class="qz-pill"        data-n="10" aria-pressed="false">10</button>
             <button type="button" class="qz-pill"        data-n="20" aria-pressed="false">20</button>
-            <button type="button" class="qz-pill"        data-n="40" aria-pressed="false">Les 40</button>
+            <button type="button" class="qz-pill"        data-n="40" aria-pressed="false">40</button>
           </div>
         </div>
         <div class="vg-setting">
@@ -8232,11 +8301,11 @@ const VB_VERBS = [
     ex:{ infinitief:'Wat wil je vandaag ___?', ovt:'Hij ___ zijn best op het examen.', vtt:'Ze heeft het werk al ___.' }},
   { id:'schrijven',  infinitief:'schrijven',  ovt:'schreef',   ovt_pl:'schreven',   vtt:'geschreven', aux:'hebben',    trad:'écrire',        ott:'schrijft',
     ex:{ infinitief:'Kun jij dit woord ___?', ovt:'Hij ___ een lange brief aan zijn moeder.', vtt:'Ze heeft een boek over reizen ___.' }},
-  { id:'rijden',     infinitief:'rijden',     ovt:'reed',      ovt_pl:'reden',      vtt:'gereden',    aux:'hebben',    trad:'conduire / rouler', ott:'rijdt',
+  { id:'rijden',     infinitief:'rijden',     ovt:'reed',      ovt_pl:'reden',      vtt:'gereden',    aux:'hebben / zijn', trad:'conduire / rouler', ott:'rijdt',
     ex:{ infinitief:'Ik ga morgen met de auto ___.', ovt:'Hij ___ gisteren naar Amsterdam.', vtt:'Ze heeft vijf uur lang ___.' }},
   { id:'blijven',    infinitief:'blijven',    ovt:'bleef',     ovt_pl:'bleven',     vtt:'gebleven',   aux:'zijn',      trad:'rester',        ott:'blijft',
     ex:{ infinitief:'Wil je vanavond ___?', ovt:'Ze ___ tot middernacht op het feest.', vtt:'Hij is de hele dag thuis ___.' }},
-  { id:'lopen',      infinitief:'lopen',      ovt:'liep',      ovt_pl:'liepen',     vtt:'gelopen',    aux:'hebben',    trad:'marcher / courir', ott:'loopt',
+  { id:'lopen',      infinitief:'lopen',      ovt:'liep',      ovt_pl:'liepen',     vtt:'gelopen',    aux:'hebben / zijn', trad:'marcher / courir', ott:'loopt',
     ex:{ infinitief:'We gaan elke ochtend ___.', ovt:'Ze ___ snel naar het station.', vtt:'We hebben tien kilometer ___.' }},
   { id:'denken',     infinitief:'denken',     ovt:'dacht',     ovt_pl:'dachten',    vtt:'gedacht',    aux:'hebben',    trad:'penser',        ott:'denkt',
     ex:{ infinitief:'Je moet goed ___ voor je antwoordt.', ovt:'Ik ___ dat hij ziek was.', vtt:'We hadden er nooit aan ___.' }},
@@ -8258,7 +8327,7 @@ const VB_VERBS = [
     ex:{ infinitief:'Ik ga morgen een fiets ___.', ovt:'Ze ___ een nieuw jasje in de winkel.', vtt:'Hij heeft een appartement in Amsterdam ___.' }},
   { id:'beginnen',   infinitief:'beginnen',   ovt:'begon',     ovt_pl:'begonnen',   vtt:'begonnen',   aux:'zijn',      trad:'commencer',     ott:'begint',
     ex:{ infinitief:'De les gaat om 9 uur ___.', ovt:'Het concert ___ later dan gepland.', vtt:'Ze is net met haar nieuwe baan ___.' }},
-  { id:'vergeten',   infinitief:'vergeten',   ovt:'vergat',    ovt_pl:'vergaten',   vtt:'vergeten',   aux:'hebben',    trad:'oublier',       ott:'vergeet',
+  { id:'vergeten',   infinitief:'vergeten',   ovt:'vergat',    ovt_pl:'vergaten',   vtt:'vergeten',   aux:'hebben / zijn', trad:'oublier',       ott:'vergeet',
     ex:{ infinitief:'Je mag dit nooit ___!', ovt:'Ze ___ haar tas in de trein.', vtt:'Ik heb zijn naam helemaal ___.' }},
   { id:'houden',     infinitief:'houden',     ovt:'hield',     ovt_pl:'hielden',    vtt:'gehouden',   aux:'hebben',    trad:'tenir / garder', ott:'houdt',
     ex:{ infinitief:'Je moet je aan de regels ___.', ovt:'Hij ___ zijn belofte.', vtt:'Ze heeft een mooie speech ___.' }},
@@ -8286,9 +8355,9 @@ const VB_VERBS = [
     ex:{ infinitief:'Hoe kun je dat ___?', ovt:'Ik ___ niet wat ik moest zeggen.', vtt:'Dat had ik nooit ___.' }},
   { id:'roepen',     infinitief:'roepen',     ovt:'riep',      ovt_pl:'riepen',     vtt:'geroepen',   aux:'hebben',    trad:'appeler / crier', ott:'roept',
     ex:{ infinitief:'Je mag niet zo hard ___.', ovt:'Ze ___ zijn naam over de straat.', vtt:'Ze heeft hem al ___.' }},
-  { id:'vliegen',    infinitief:'vliegen',    ovt:'vloog',     ovt_pl:'vlogen',     vtt:'gevlogen',   aux:'hebben',    trad:'voler',         ott:'vliegt',
+  { id:'vliegen',    infinitief:'vliegen',    ovt:'vloog',     ovt_pl:'vlogen',     vtt:'gevlogen',   aux:'hebben / zijn', trad:'voler',         ott:'vliegt',
     ex:{ infinitief:'Vogels kunnen ___.', ovt:'Het vliegtuig ___ over de stad.', vtt:'We hebben drie uur lang ___.' }},
-  { id:'zwemmen',    infinitief:'zwemmen',    ovt:'zwom',      ovt_pl:'zwommen',    vtt:'gezwommen',  aux:'hebben',    trad:'nager',         ott:'zwemt',
+  { id:'zwemmen',    infinitief:'zwemmen',    ovt:'zwom',      ovt_pl:'zwommen',    vtt:'gezwommen',  aux:'hebben / zijn', trad:'nager',         ott:'zwemt',
     ex:{ infinitief:'Hij kan goed ___.', ovt:'Ze ___ elke ochtend een kilometer.', vtt:'We hebben vandaag ___.' }},
   { id:'dragen',     infinitief:'dragen',     ovt:'droeg',     ovt_pl:'droegen',    vtt:'gedragen',   aux:'hebben',    trad:'porter',        ott:'draagt',
     ex:{ infinitief:'Wil je dit pakket ___?', ovt:'Hij ___ een zware rugzak op zijn rug.', vtt:'Ze heeft altijd mooie kleren ___.' }},
@@ -8296,6 +8365,257 @@ const VB_VERBS = [
     ex:{ infinitief:'Ik wil je iets ___.', ovt:'Ze ___ hem om hulp.', vtt:'Heb jij hem al om toestemming ___?' }},
   { id:'schieten',   infinitief:'schieten',   ovt:'schoot',    ovt_pl:'schoten',    vtt:'geschoten',  aux:'hebben',    trad:'tirer',         ott:'schiet',
     ex:{ infinitief:'Je mag hier niet ___.', ovt:'De speler ___ de bal in het doel.', vtt:'Hij heeft drie keer ___.' }},
+  /* ── Liste étendue (décembre 2026) : verbes forts et irréguliers les plus courants.
+     Formes doubles séparées par « / » (joeg / jaagde) ; aux « hebben / zijn » quand les
+     deux s'emploient ; « zullen » n'a pas de participe : il est montré mais jamais demandé. ── */
+  { id:'bakken', infinitief:'bakken', ovt:'bakte', ovt_pl:'bakten', vtt:'gebakken', aux:'hebben', trad:'cuire (au four) / frire', ott:'bakt',
+    ex:{ infinitief:'Zondag wil ik een appeltaart ___.', ovt:'Mijn oma ___ elke week brood.', vtt:'Ik heb pannenkoeken ___ voor de kinderen.' }},
+  { id:'barsten', infinitief:'barsten', ovt:'barstte', ovt_pl:'barstten', vtt:'gebarsten', aux:'zijn', trad:'éclater / se fissurer', ott:'barst',
+    ex:{ infinitief:'Die oude buis kan elk moment ___.', ovt:'De ballon ___ met een luide knal.', vtt:'Het glas is door de hitte ___.' }},
+  { id:'bederven', infinitief:'bederven', ovt:'bedierf', ovt_pl:'bedierven', vtt:'bedorven', aux:'hebben / zijn', trad:'gâter / pourrir', ott:'bederft',
+    ex:{ infinitief:'Vis kan bij warm weer snel ___.', ovt:'De regen ___ ons hele weekend.', vtt:'De melk is helemaal ___.' }},
+  { id:'bedriegen', infinitief:'bedriegen', ovt:'bedroog', ovt_pl:'bedrogen', vtt:'bedrogen', aux:'hebben', trad:'tromper', ott:'bedriegt',
+    ex:{ infinitief:'Je mag je vrienden nooit ___.', ovt:'Hij ___ zijn klanten jarenlang.', vtt:'Ze heeft haar man nooit ___.' }},
+  { id:'bergen', infinitief:'bergen', ovt:'borg', ovt_pl:'borgen', vtt:'geborgen', aux:'hebben', trad:'ranger / mettre à l\'abri', ott:'bergt',
+    ex:{ infinitief:'Waar kan ik mijn fiets ___?', ovt:'Hij ___ de papieren in een la.', vtt:'De duikers hebben het wrak ___.' }},
+  { id:'besluiten', infinitief:'besluiten', ovt:'besloot', ovt_pl:'besloten', vtt:'besloten', aux:'hebben', trad:'décider', ott:'besluit',
+    ex:{ infinitief:'We moeten vandaag nog ___.', ovt:'Ze ___ thuis te blijven.', vtt:'Ik heb ___ te verhuizen.' }},
+  { id:'bevelen', infinitief:'bevelen', ovt:'beval', ovt_pl:'bevalen', vtt:'bevolen', aux:'hebben', trad:'ordonner', ott:'beveelt',
+    ex:{ infinitief:'Een officier mag zijn soldaten iets ___.', ovt:'De kapitein ___ de bemanning te wachten.', vtt:'De rechter heeft hem ___ te zwijgen.' }},
+  { id:'bewegen', infinitief:'bewegen', ovt:'bewoog', ovt_pl:'bewogen', vtt:'bewogen', aux:'hebben', trad:'bouger', ott:'beweegt',
+    ex:{ infinitief:'Je moet elke dag een beetje ___.', ovt:'Het gordijn ___ zacht in de wind.', vtt:'De hond heeft de hele tijd ___.' }},
+  { id:'bidden', infinitief:'bidden', ovt:'bad', ovt_pl:'baden', vtt:'gebeden', aux:'hebben', trad:'prier', ott:'bidt',
+    ex:{ infinitief:'Voor het eten willen ze eerst ___.', ovt:'Ze ___ elke avond voor haar kinderen.', vtt:'We hebben samen voor vrede ___.' }},
+  { id:'bieden', infinitief:'bieden', ovt:'bood', ovt_pl:'boden', vtt:'geboden', aux:'hebben', trad:'offrir / proposer', ott:'biedt',
+    ex:{ infinitief:'Hoeveel wil je voor die auto ___?', ovt:'Het hotel ___ een mooi uitzicht op zee.', vtt:'Ze hebben een goede prijs ___.' }},
+  { id:'bijten', infinitief:'bijten', ovt:'beet', ovt_pl:'beten', vtt:'gebeten', aux:'hebben', trad:'mordre', ott:'bijt',
+    ex:{ infinitief:'Die hond zal je niet ___.', ovt:'De kat ___ in mijn vinger.', vtt:'Een hond heeft de postbode ___.' }},
+  { id:'binden', infinitief:'binden', ovt:'bond', ovt_pl:'bonden', vtt:'gebonden', aux:'hebben', trad:'lier / attacher', ott:'bindt',
+    ex:{ infinitief:'Kun je dit touw om de doos ___?', ovt:'Ze ___ haar haar in een staart.', vtt:'Hij heeft de boot aan de paal ___.' }},
+  { id:'blazen', infinitief:'blazen', ovt:'blies', ovt_pl:'bliezen', vtt:'geblazen', aux:'hebben', trad:'souffler', ott:'blaast',
+    ex:{ infinitief:'Je moet op de soep ___, ze is heet.', ovt:'De wind ___ hard over het strand.', vtt:'De trompettist heeft een prachtige solo ___.' }},
+  { id:'blijken', infinitief:'blijken', ovt:'bleek', ovt_pl:'bleken', vtt:'gebleken', aux:'zijn', trad:'s\'avérer', ott:'blijkt',
+    ex:{ infinitief:'Dat zal later wel ___.', ovt:'Het verhaal ___ niet waar te zijn.', vtt:'Het is een goede keuze ___.' }},
+  { id:'blinken', infinitief:'blinken', ovt:'blonk', ovt_pl:'blonken', vtt:'geblonken', aux:'hebben', trad:'briller', ott:'blinkt',
+    ex:{ infinitief:'Na het poetsen moet de vloer ___.', ovt:'Het zilver ___ in de zon.', vtt:'Zijn auto heeft nog nooit zo ___.' }},
+  { id:'breken', infinitief:'breken', ovt:'brak', ovt_pl:'braken', vtt:'gebroken', aux:'hebben / zijn', trad:'casser', ott:'breekt',
+    ex:{ infinitief:'Pas op, dat glas kan makkelijk ___.', ovt:'Hij ___ zijn been tijdens het skiën.', vtt:'Ze heeft haar arm op twee plaatsen ___.' }},
+  { id:'buigen', infinitief:'buigen', ovt:'boog', ovt_pl:'bogen', vtt:'gebogen', aux:'hebben', trad:'plier / se pencher', ott:'buigt',
+    ex:{ infinitief:'Je moet je knieën een beetje ___.', ovt:'De acteur ___ voor het publiek.', vtt:'Hij heeft de ijzerdraad in een cirkel ___.' }},
+  { id:'delven', infinitief:'delven', ovt:'delfde / dolf', ovt_pl:'delfden / dolven', vtt:'gedolven', aux:'hebben', trad:'extraire / creuser', ott:'delft',
+    ex:{ infinitief:'In die streek wil men goud ___.', ovt:'Men ___ er vroeger steenkool.', vtt:'Ze hebben een diepe put ___.' }},
+  { id:'drijven', infinitief:'drijven', ovt:'dreef', ovt_pl:'dreven', vtt:'gedreven', aux:'hebben / zijn', trad:'flotter / pousser', ott:'drijft',
+    ex:{ infinitief:'Hout blijft op het water ___.', ovt:'De boot ___ langzaam naar de kant.', vtt:'De herder heeft de schapen naar de stal ___.' }},
+  { id:'dringen', infinitief:'dringen', ovt:'drong', ovt_pl:'drongen', vtt:'gedrongen', aux:'hebben / zijn', trad:'pousser / presser', ott:'dringt',
+    ex:{ infinitief:'Je hoeft niet te ___, er is plaats genoeg.', ovt:'Het publiek ___ naar voren.', vtt:'Ze hebben bij de ingang flink ___.' }},
+  { id:'drinken', infinitief:'drinken', ovt:'dronk', ovt_pl:'dronken', vtt:'gedronken', aux:'hebben', trad:'boire', ott:'drinkt',
+    ex:{ infinitief:'Wat wil je bij het eten ___?', ovt:'Hij ___ zijn koffie altijd zwart.', vtt:'We hebben samen een glas wijn ___.' }},
+  { id:'duiken', infinitief:'duiken', ovt:'dook', ovt_pl:'doken', vtt:'gedoken', aux:'hebben / zijn', trad:'plonger', ott:'duikt',
+    ex:{ infinitief:'In dit zwembad mag je niet ___.', ovt:'Ze ___ zonder aarzelen in het meer.', vtt:'De keeper is naar de juiste hoek ___.' }},
+  { id:'dwingen', infinitief:'dwingen', ovt:'dwong', ovt_pl:'dwongen', vtt:'gedwongen', aux:'hebben', trad:'forcer', ott:'dwingt',
+    ex:{ infinitief:'Je kunt niemand ___ om te blijven.', ovt:'De storm ___ ons om terug te keren.', vtt:'Niemand heeft je ___ om mee te doen.' }},
+  { id:'eten', infinitief:'eten', ovt:'at', ovt_pl:'aten', vtt:'gegeten', aux:'hebben', trad:'manger', ott:'eet',
+    ex:{ infinitief:'Vanavond gaan we buiten ___.', ovt:'Ze ___ gisteren voor het eerst sushi.', vtt:'Heb je al iets ___ vandaag?' }},
+  { id:'fluiten', infinitief:'fluiten', ovt:'floot', ovt_pl:'floten', vtt:'gefloten', aux:'hebben', trad:'siffler', ott:'fluit',
+    ex:{ infinitief:'Kun jij op je vingers ___?', ovt:'De vogel ___ al vroeg in de ochtend.', vtt:'De scheidsrechter heeft voor een overtreding ___.' }},
+  { id:'gelden', infinitief:'gelden', ovt:'gold', ovt_pl:'golden', vtt:'gegolden', aux:'hebben', trad:'valoir / être valable', ott:'geldt',
+    ex:{ infinitief:'Die regels moeten voor iedereen ___.', ovt:'Dat aanbod ___ maar één week.', vtt:'Die wet heeft jarenlang ___.' }},
+  { id:'genezen', infinitief:'genezen', ovt:'genas', ovt_pl:'genazen', vtt:'genezen', aux:'hebben / zijn', trad:'guérir', ott:'geneest',
+    ex:{ infinitief:'Zo\'n wond kan snel ___.', ovt:'De dokter ___ veel zieke kinderen.', vtt:'Ze is helemaal van haar griep ___.' }},
+  { id:'genieten', infinitief:'genieten', ovt:'genoot', ovt_pl:'genoten', vtt:'genoten', aux:'hebben', trad:'profiter / savourer', ott:'geniet',
+    ex:{ infinitief:'Je moet meer van het leven ___.', ovt:'Hij ___ van elke minuut van de reis.', vtt:'We hebben erg van het concert ___.' }},
+  { id:'gieten', infinitief:'gieten', ovt:'goot', ovt_pl:'goten', vtt:'gegoten', aux:'hebben', trad:'verser', ott:'giet',
+    ex:{ infinitief:'Je moet de saus over de pasta ___.', ovt:'Ze ___ de melk in een kom.', vtt:'Hij heeft te veel olie in de pan ___.' }},
+  { id:'glijden', infinitief:'glijden', ovt:'gleed', ovt_pl:'gleden', vtt:'gegleden', aux:'hebben / zijn', trad:'glisser', ott:'glijdt',
+    ex:{ infinitief:'Kinderen willen graag van de glijbaan ___.', ovt:'De slee ___ snel de heuvel af.', vtt:'Ik ben over het natte gras ___.' }},
+  { id:'glimmen', infinitief:'glimmen', ovt:'glom', ovt_pl:'glommen', vtt:'geglommen', aux:'hebben', trad:'luire', ott:'glimt',
+    ex:{ infinitief:'Ze poetst de tafel tot hij begint te ___.', ovt:'Haar gezicht ___ van trots.', vtt:'De vloer heeft nog nooit zo mooi ___.' }},
+  { id:'graven', infinitief:'graven', ovt:'groef', ovt_pl:'groeven', vtt:'gegraven', aux:'hebben', trad:'creuser', ott:'graaft',
+    ex:{ infinitief:'We moeten hier een kuil ___.', ovt:'De hond ___ een gat in de tuin.', vtt:'De arbeiders hebben een lange tunnel ___.' }},
+  { id:'grijpen', infinitief:'grijpen', ovt:'greep', ovt_pl:'grepen', vtt:'gegrepen', aux:'hebben', trad:'saisir', ott:'grijpt',
+    ex:{ infinitief:'Je moet die kans met beide handen ___.', ovt:'Ze ___ snel naar haar telefoon.', vtt:'De agent heeft de dief bij zijn arm ___.' }},
+  { id:'hangen', infinitief:'hangen', ovt:'hing', ovt_pl:'hingen', vtt:'gehangen', aux:'hebben', trad:'pendre / accrocher', ott:'hangt',
+    ex:{ infinitief:'Waar zal ik dit schilderij ___?', ovt:'Zijn jas ___ aan de kapstok.', vtt:'De foto heeft jaren boven het bed ___.' }},
+  { id:'heffen', infinitief:'heffen', ovt:'hief', ovt_pl:'hieven', vtt:'geheven', aux:'hebben', trad:'lever / soulever', ott:'heft',
+    ex:{ infinitief:'Laten we het glas ___ op het bruidspaar.', ovt:'Hij ___ zijn hand om iets te vragen.', vtt:'De atleet heeft meer dan honderd kilo ___.' }},
+  { id:'heten', infinitief:'heten', ovt:'heette', ovt_pl:'heetten', vtt:'geheten', aux:'hebben', trad:'s\'appeler', ott:'heet',
+    ex:{ infinitief:'Hoe gaat jullie dochter ___?', ovt:'Mijn grootvader ___ Jozef.', vtt:'Die straat heeft vroeger anders ___.' }},
+  { id:'jagen', infinitief:'jagen', ovt:'joeg / jaagde', ovt_pl:'joegen / jaagden', vtt:'gejaagd', aux:'hebben', trad:'chasser', ott:'jaagt',
+    ex:{ infinitief:'In dit bos mag je niet ___.', ovt:'De kat ___ de hele middag op muizen.', vtt:'Vroeger hebben ze hier op herten ___.' }},
+  { id:'kijken', infinitief:'kijken', ovt:'keek', ovt_pl:'keken', vtt:'gekeken', aux:'hebben', trad:'regarder', ott:'kijkt',
+    ex:{ infinitief:'Zullen we vanavond een film ___?', ovt:'Ze ___ verbaasd naar het resultaat.', vtt:'Ik heb gisteren naar het nieuws ___.' }},
+  { id:'klimmen', infinitief:'klimmen', ovt:'klom', ovt_pl:'klommen', vtt:'geklommen', aux:'hebben / zijn', trad:'grimper', ott:'klimt',
+    ex:{ infinitief:'Durf jij in die hoge boom te ___?', ovt:'De kat ___ op het dak.', vtt:'We zijn tot op de top ___.' }},
+  { id:'klinken', infinitief:'klinken', ovt:'klonk', ovt_pl:'klonken', vtt:'geklonken', aux:'hebben', trad:'sonner / résonner', ott:'klinkt',
+    ex:{ infinitief:'Dat moet als muziek in je oren ___.', ovt:'Haar stem ___ erg moe.', vtt:'Het lied heeft nog nooit zo mooi ___.' }},
+  { id:'knijpen', infinitief:'knijpen', ovt:'kneep', ovt_pl:'knepen', vtt:'geknepen', aux:'hebben', trad:'pincer / serrer', ott:'knijpt',
+    ex:{ infinitief:'Je mag je zusje niet ___!', ovt:'Hij ___ zachtjes in haar hand.', vtt:'Ze heeft de tube helemaal leeg ___.' }},
+  { id:'krijgen', infinitief:'krijgen', ovt:'kreeg', ovt_pl:'kregen', vtt:'gekregen', aux:'hebben', trad:'recevoir / obtenir', ott:'krijgt',
+    ex:{ infinitief:'Wat wil je voor je verjaardag ___?', ovt:'Ze ___ een brief van haar oma.', vtt:'Ik heb een nieuwe fiets ___.' }},
+  { id:'krimpen', infinitief:'krimpen', ovt:'kromp', ovt_pl:'krompen', vtt:'gekrompen', aux:'zijn', trad:'rétrécir', ott:'krimpt',
+    ex:{ infinitief:'Wol kan in de wasmachine ___.', ovt:'Het aantal leden ___ elk jaar.', vtt:'Mijn broek is in de was ___.' }},
+  { id:'kruipen', infinitief:'kruipen', ovt:'kroop', ovt_pl:'kropen', vtt:'gekropen', aux:'hebben / zijn', trad:'ramper', ott:'kruipt',
+    ex:{ infinitief:'De baby begint al te ___.', ovt:'De slak ___ langzaam over het blad.', vtt:'De kinderen zijn onder de tafel ___.' }},
+  { id:'kunnen', infinitief:'kunnen', ovt:'kon', ovt_pl:'konden', vtt:'gekund', aux:'hebben', trad:'pouvoir', ott:'kan',
+    ex:{ infinitief:'Je moet goed ___ luisteren.', ovt:'Ze ___ gisteren niet komen.', vtt:'Dat heb ik nooit goed ___.' }},
+  { id:'lachen', infinitief:'lachen', ovt:'lachte', ovt_pl:'lachten', vtt:'gelachen', aux:'hebben', trad:'rire', ott:'lacht',
+    ex:{ infinitief:'Om die grap moet ik altijd ___.', ovt:'Iedereen ___ om zijn verhaal.', vtt:'We hebben de hele avond ___.' }},
+  { id:'laden', infinitief:'laden', ovt:'laadde', ovt_pl:'laadden', vtt:'geladen', aux:'hebben', trad:'charger', ott:'laadt',
+    ex:{ infinitief:'Ik moet de bestelwagen nog ___.', ovt:'Hij ___ de koffers in de auto.', vtt:'Ze hebben de vrachtwagen vol dozen ___.' }},
+  { id:'liegen', infinitief:'liegen', ovt:'loog', ovt_pl:'logen', vtt:'gelogen', aux:'hebben', trad:'mentir', ott:'liegt',
+    ex:{ infinitief:'Je mag niet tegen je ouders ___.', ovt:'Hij ___ over zijn leeftijd.', vtt:'Ze heeft nog nooit tegen mij ___.' }},
+  { id:'lijden', infinitief:'lijden', ovt:'leed', ovt_pl:'leden', vtt:'geleden', aux:'hebben', trad:'souffrir', ott:'lijdt',
+    ex:{ infinitief:'Niemand wil pijn ___.', ovt:'Hij ___ aan een zeldzame ziekte.', vtt:'Het land heeft erg onder de oorlog ___.' }},
+  { id:'lijken', infinitief:'lijken', ovt:'leek', ovt_pl:'leken', vtt:'geleken', aux:'hebben', trad:'sembler / ressembler', ott:'lijkt',
+    ex:{ infinitief:'Dat kan vreemd ___, maar het is waar.', ovt:'Het ___ me een goed idee.', vtt:'Ze heeft altijd op haar moeder ___.' }},
+  { id:'melken', infinitief:'melken', ovt:'molk / melkte', ovt_pl:'molken / melkten', vtt:'gemolken', aux:'hebben', trad:'traire', ott:'melkt',
+    ex:{ infinitief:'De boer moet zijn koeien twee keer per dag ___.', ovt:'Vroeger ___ men de koeien met de hand.', vtt:'Heb jij ooit een geit ___?' }},
+  { id:'meten', infinitief:'meten', ovt:'mat', ovt_pl:'maten', vtt:'gemeten', aux:'hebben', trad:'mesurer', ott:'meet',
+    ex:{ infinitief:'Kun je de lengte van de tafel ___?', ovt:'De verpleegster ___ mijn bloeddruk.', vtt:'Ik heb de kamer twee keer ___.' }},
+  { id:'mijden', infinitief:'mijden', ovt:'meed', ovt_pl:'meden', vtt:'gemeden', aux:'hebben', trad:'éviter', ott:'mijdt',
+    ex:{ infinitief:'Je kunt de drukte beter ___.', ovt:'Hij ___ elk contact met zijn buren.', vtt:'Ze heeft die wijk altijd ___.' }},
+  { id:'moeten', infinitief:'moeten', ovt:'moest', ovt_pl:'moesten', vtt:'gemoeten', aux:'hebben', trad:'devoir', ott:'moet',
+    ex:{ infinitief:'Het is vervelend om altijd te ___ wachten.', ovt:'Ik ___ gisteren vroeg opstaan.', vtt:'Dat heb ik van mijn ouders ___.' }},
+  { id:'mogen', infinitief:'mogen', ovt:'mocht', ovt_pl:'mochten', vtt:'gemogen', aux:'hebben', trad:'pouvoir (permission) / avoir le droit', ott:'mag',
+    ex:{ infinitief:'Het is fijn om eens te ___ uitslapen.', ovt:'Hij ___ niet mee naar het feest.', vtt:'Dat heeft ze nooit van haar vader ___.' }},
+  { id:'prijzen', infinitief:'prijzen', ovt:'prees', ovt_pl:'prezen', vtt:'geprezen', aux:'hebben', trad:'louer / vanter', ott:'prijst',
+    ex:{ infinitief:'Je moet kinderen ___ als ze hun best doen.', ovt:'De leraar ___ haar goede werk.', vtt:'De jury heeft de film zeer ___.' }},
+  { id:'raden', infinitief:'raden', ovt:'raadde / ried', ovt_pl:'raadden / rieden', vtt:'geraden', aux:'hebben', trad:'deviner / conseiller', ott:'raadt',
+    ex:{ infinitief:'Je mag drie keer ___.', ovt:'Ze ___ meteen het juiste antwoord.', vtt:'Je hebt het goed ___!' }},
+  { id:'ruiken', infinitief:'ruiken', ovt:'rook', ovt_pl:'roken', vtt:'geroken', aux:'hebben', trad:'sentir (odeur)', ott:'ruikt',
+    ex:{ infinitief:'Kom eens aan deze bloemen ___.', ovt:'Het hele huis ___ naar verse koffie.', vtt:'Door mijn verkoudheid heb ik niets ___.' }},
+  { id:'scheiden', infinitief:'scheiden', ovt:'scheidde', ovt_pl:'scheidden', vtt:'gescheiden', aux:'hebben / zijn', trad:'séparer / divorcer', ott:'scheidt',
+    ex:{ infinitief:'We moeten het afval beter ___.', ovt:'Een hoge muur ___ de twee tuinen.', vtt:'Zijn ouders zijn vorig jaar ___.' }},
+  { id:'schelden', infinitief:'schelden', ovt:'schold', ovt_pl:'scholden', vtt:'gescholden', aux:'hebben', trad:'injurier', ott:'scheldt',
+    ex:{ infinitief:'Je hoeft niet zo te ___!', ovt:'De chauffeur ___ op de andere automobilisten.', vtt:'Hij heeft de hele wedstrijd op de scheidsrechter ___.' }},
+  { id:'schenden', infinitief:'schenden', ovt:'schond', ovt_pl:'schonden', vtt:'geschonden', aux:'hebben', trad:'violer / enfreindre', ott:'schendt',
+    ex:{ infinitief:'Niemand mag de wet ___.', ovt:'Het bedrijf ___ de afspraken.', vtt:'Hij heeft mijn vertrouwen ___.' }},
+  { id:'schenken', infinitief:'schenken', ovt:'schonk', ovt_pl:'schonken', vtt:'geschonken', aux:'hebben', trad:'verser / offrir', ott:'schenkt',
+    ex:{ infinitief:'Mag ik je nog wat wijn ___?', ovt:'Ze ___ haar boeken aan de bibliotheek.', vtt:'Hij heeft veel geld aan een goed doel ___.' }},
+  { id:'scheppen', infinitief:'scheppen', ovt:'schiep', ovt_pl:'schiepen', vtt:'geschapen', aux:'hebben', trad:'créer', ott:'schept',
+    ex:{ infinitief:'De regering wil nieuwe banen ___.', ovt:'De kunstenaar ___ een heel eigen wereld.', vtt:'Die beslissing heeft veel verwarring ___.' }},
+  { id:'scheren', infinitief:'scheren', ovt:'schoor', ovt_pl:'schoren', vtt:'geschoren', aux:'hebben', trad:'raser / tondre', ott:'scheert',
+    ex:{ infinitief:'Ik moet me nog ___ voor het feest.', ovt:'De boer ___ zijn schapen in het voorjaar.', vtt:'Hij heeft zich vanochtend niet ___.' }},
+  { id:'schijnen', infinitief:'schijnen', ovt:'scheen', ovt_pl:'schenen', vtt:'geschenen', aux:'hebben', trad:'briller / sembler', ott:'schijnt',
+    ex:{ infinitief:'Morgen zal de zon weer ___.', ovt:'De maan ___ helder door het raam.', vtt:'De zon heeft de hele dag ___.' }},
+  { id:'schrikken', infinitief:'schrikken', ovt:'schrok', ovt_pl:'schrokken', vtt:'geschrokken', aux:'zijn', trad:'sursauter / avoir peur', ott:'schrikt',
+    ex:{ infinitief:'Je hoeft niet te ___, het is maar een spin.', ovt:'Ze ___ van het harde geluid.', vtt:'Ik ben erg van dat nieuws ___.' }},
+  { id:'schuilen', infinitief:'schuilen', ovt:'school / schuilde', ovt_pl:'scholen / schuilden', vtt:'gescholen / geschuild', aux:'hebben', trad:'s\'abriter', ott:'schuilt',
+    ex:{ infinitief:'Bij onweer mag je niet onder een boom ___.', ovt:'De wandelaar ___ in een oude schuur.', vtt:'Ze hebben een uur voor de regen ___.' }},
+  { id:'schuiven', infinitief:'schuiven', ovt:'schoof', ovt_pl:'schoven', vtt:'geschoven', aux:'hebben', trad:'glisser / pousser', ott:'schuift',
+    ex:{ infinitief:'Kun je de tafel naar links ___?', ovt:'Hij ___ zijn stoel dichter bij het vuur.', vtt:'Ze heeft de brief onder de deur ___.' }},
+  { id:'slaan', infinitief:'slaan', ovt:'sloeg', ovt_pl:'sloegen', vtt:'geslagen', aux:'hebben', trad:'frapper', ott:'slaat',
+    ex:{ infinitief:'Je mag je broertje niet ___.', ovt:'De klok ___ twaalf uur.', vtt:'Hij heeft de bal over het net ___.' }},
+  { id:'slijpen', infinitief:'slijpen', ovt:'sleep', ovt_pl:'slepen', vtt:'geslepen', aux:'hebben', trad:'aiguiser', ott:'slijpt',
+    ex:{ infinitief:'Ik moet dit mes laten ___.', ovt:'De slager ___ zijn messen elke ochtend.', vtt:'Heb je de schaar al ___?' }},
+  { id:'slijten', infinitief:'slijten', ovt:'sleet', ovt_pl:'sleten', vtt:'gesleten', aux:'hebben / zijn', trad:'s\'user', ott:'slijt',
+    ex:{ infinitief:'Die banden zullen snel ___.', ovt:'Het tapijt ___ het eerst bij de deur.', vtt:'De zolen van mijn schoenen zijn helemaal ___.' }},
+  { id:'sluipen', infinitief:'sluipen', ovt:'sloop', ovt_pl:'slopen', vtt:'geslopen', aux:'hebben / zijn', trad:'se faufiler', ott:'sluipt',
+    ex:{ infinitief:'De kat probeert naar de vogel te ___.', ovt:'Hij ___ op zijn tenen naar boven.', vtt:'De dief is door de achterdeur naar binnen ___.' }},
+  { id:'sluiten', infinitief:'sluiten', ovt:'sloot', ovt_pl:'sloten', vtt:'gesloten', aux:'hebben', trad:'fermer', ott:'sluit',
+    ex:{ infinitief:'Vergeet niet de ramen te ___.', ovt:'De winkel ___ om zes uur.', vtt:'Ze hebben de fabriek vorig jaar ___.' }},
+  { id:'smelten', infinitief:'smelten', ovt:'smolt', ovt_pl:'smolten', vtt:'gesmolten', aux:'hebben / zijn', trad:'fondre', ott:'smelt',
+    ex:{ infinitief:'Laat de boter langzaam ___.', ovt:'De sneeuw ___ in de voorjaarszon.', vtt:'Mijn ijsje is helemaal ___.' }},
+  { id:'smijten', infinitief:'smijten', ovt:'smeet', ovt_pl:'smeten', vtt:'gesmeten', aux:'hebben', trad:'jeter (violemment) / balancer', ott:'smijt',
+    ex:{ infinitief:'Je mag niet met de deuren ___.', ovt:'Hij ___ zijn tas in de hoek.', vtt:'Ze heeft het boek boos op de grond ___.' }},
+  { id:'snuiten', infinitief:'snuiten', ovt:'snoot', ovt_pl:'snoten', vtt:'gesnoten', aux:'hebben', trad:'moucher', ott:'snuit',
+    ex:{ infinitief:'Je moet even je neus ___.', ovt:'Hij ___ luid zijn neus.', vtt:'Het kind heeft zijn neus zelf ___.' }},
+  { id:'snuiven', infinitief:'snuiven', ovt:'snoof', ovt_pl:'snoven', vtt:'gesnoven', aux:'hebben', trad:'renifler', ott:'snuift',
+    ex:{ infinitief:'De hond begint aan mijn tas te ___.', ovt:'Het paard ___ onrustig.', vtt:'De stier heeft luid ___.' }},
+  { id:'spannen', infinitief:'spannen', ovt:'spande', ovt_pl:'spanden', vtt:'gespannen', aux:'hebben', trad:'tendre', ott:'spant',
+    ex:{ infinitief:'We moeten het touw strak ___.', ovt:'Hij ___ de boog en schoot.', vtt:'Ze hebben een net tussen de palen ___.' }},
+  { id:'spijten', infinitief:'spijten', ovt:'speet', ovt_pl:'speten', vtt:'gespeten', aux:'hebben', trad:'regretter', ott:'spijt',
+    ex:{ infinitief:'Dat zal je later ___.', ovt:'Het ___ me dat ik te laat was.', vtt:'Het heeft hem altijd ___ dat hij gestopt is.' }},
+  { id:'springen', infinitief:'springen', ovt:'sprong', ovt_pl:'sprongen', vtt:'gesprongen', aux:'hebben / zijn', trad:'sauter', ott:'springt',
+    ex:{ infinitief:'Durf jij van de hoge duikplank te ___?', ovt:'De kat ___ op de tafel.', vtt:'Het paard is over het hek ___.' }},
+  { id:'spuiten', infinitief:'spuiten', ovt:'spoot', ovt_pl:'spoten', vtt:'gespoten', aux:'hebben', trad:'gicler / pulvériser', ott:'spuit',
+    ex:{ infinitief:'Je moet wat water op de planten ___.', ovt:'Het water ___ uit de kapotte leiding.', vtt:'Hij heeft zijn fiets rood ___.' }},
+  { id:'steken', infinitief:'steken', ovt:'stak', ovt_pl:'staken', vtt:'gestoken', aux:'hebben', trad:'piquer / enfoncer', ott:'steekt',
+    ex:{ infinitief:'Bijen kunnen gemeen ___.', ovt:'Ze ___ de sleutel in haar zak.', vtt:'Een wesp heeft me in mijn hand ___.' }},
+  { id:'stelen', infinitief:'stelen', ovt:'stal', ovt_pl:'stalen', vtt:'gestolen', aux:'hebben', trad:'voler (dérober)', ott:'steelt',
+    ex:{ infinitief:'Je mag niet ___.', ovt:'Iemand ___ mijn portemonnee in de tram.', vtt:'Ze hebben zijn fiets ___.' }},
+  { id:'sterven', infinitief:'sterven', ovt:'stierf', ovt_pl:'stierven', vtt:'gestorven', aux:'zijn', trad:'mourir', ott:'sterft',
+    ex:{ infinitief:'Zonder water zullen de planten ___.', ovt:'De schrijver ___ op hoge leeftijd.', vtt:'Haar grootmoeder is vorig jaar ___.' }},
+  { id:'stinken', infinitief:'stinken', ovt:'stonk', ovt_pl:'stonken', vtt:'gestonken', aux:'hebben', trad:'puer', ott:'stinkt',
+    ex:{ infinitief:'Die kaas kan vreselijk ___.', ovt:'De vuilnisbak ___ na een week in de zon.', vtt:'Het heeft hier dagenlang naar rook ___.' }},
+  { id:'stoten', infinitief:'stoten', ovt:'stootte', ovt_pl:'stootten', vtt:'gestoten', aux:'hebben', trad:'heurter / cogner', ott:'stoot',
+    ex:{ infinitief:'Je kunt je hoofd hier makkelijk ___.', ovt:'Hij ___ zijn knie tegen de tafel.', vtt:'Ik heb mijn teen tegen de deur ___.' }},
+  { id:'strijden', infinitief:'strijden', ovt:'streed', ovt_pl:'streden', vtt:'gestreden', aux:'hebben', trad:'lutter / combattre', ott:'strijdt',
+    ex:{ infinitief:'We moeten samen tegen armoede ___.', ovt:'Het leger ___ dagenlang om de stad.', vtt:'Ze heeft haar hele leven voor gelijke rechten ___.' }},
+  { id:'strijken', infinitief:'strijken', ovt:'streek', ovt_pl:'streken', vtt:'gestreken', aux:'hebben', trad:'repasser', ott:'strijkt',
+    ex:{ infinitief:'Ik moet mijn overhemd nog ___.', ovt:'Ze ___ met haar hand over het tafelkleed.', vtt:'Heb je de was al ___?' }},
+  { id:'treden', infinitief:'treden', ovt:'trad', ovt_pl:'traden', vtt:'getreden', aux:'hebben / zijn', trad:'marcher / entrer (en fonction)', ott:'treedt',
+    ex:{ infinitief:'Hij wil in de voetsporen van zijn vader ___.', ovt:'De koning ___ naar voren om te spreken.', vtt:'De wet is vorig jaar in werking ___.' }},
+  { id:'treffen', infinitief:'treffen', ovt:'trof', ovt_pl:'troffen', vtt:'getroffen', aux:'hebben', trad:'toucher / atteindre', ott:'treft',
+    ex:{ infinitief:'De regering moet snel maatregelen ___.', ovt:'De bal ___ de paal.', vtt:'Het nieuws heeft ons diep ___.' }},
+  { id:'trekken', infinitief:'trekken', ovt:'trok', ovt_pl:'trokken', vtt:'getrokken', aux:'hebben / zijn', trad:'tirer', ott:'trekt',
+    ex:{ infinitief:'Je moet hard aan het touw ___.', ovt:'Het paard ___ een zware kar.', vtt:'De tandarts heeft een kies ___.' }},
+  { id:'vangen', infinitief:'vangen', ovt:'ving', ovt_pl:'vingen', vtt:'gevangen', aux:'hebben', trad:'attraper', ott:'vangt',
+    ex:{ infinitief:'Kun jij de bal met één hand ___?', ovt:'De kat ___ een muis in de schuur.', vtt:'We hebben drie grote vissen ___.' }},
+  { id:'varen', infinitief:'varen', ovt:'voer', ovt_pl:'voeren', vtt:'gevaren', aux:'hebben / zijn', trad:'naviguer', ott:'vaart',
+    ex:{ infinitief:'Deze zomer willen we naar Engeland ___.', ovt:'Het schip ___ langzaam de haven uit.', vtt:'We zijn met de boot naar het eiland ___.' }},
+  { id:'vechten', infinitief:'vechten', ovt:'vocht', ovt_pl:'vochten', vtt:'gevochten', aux:'hebben', trad:'se battre', ott:'vecht',
+    ex:{ infinitief:'Je moet voor je dromen ___.', ovt:'Het team ___ tot de laatste minuut.', vtt:'De soldaten hebben dapper ___.' }},
+  { id:'verdwijnen', infinitief:'verdwijnen', ovt:'verdween', ovt_pl:'verdwenen', vtt:'verdwenen', aux:'zijn', trad:'disparaître', ott:'verdwijnt',
+    ex:{ infinitief:'De pijn zal vanzelf ___.', ovt:'De zon ___ achter de wolken.', vtt:'Mijn sleutels zijn spoorloos ___.' }},
+  { id:'verliezen', infinitief:'verliezen', ovt:'verloor', ovt_pl:'verloren', vtt:'verloren', aux:'hebben', trad:'perdre', ott:'verliest',
+    ex:{ infinitief:'Niemand wil graag ___.', ovt:'Ze ___ haar paraplu in de trein.', vtt:'Onze ploeg heeft de finale ___.' }},
+  { id:'verslinden', infinitief:'verslinden', ovt:'verslond', ovt_pl:'verslonden', vtt:'verslonden', aux:'hebben', trad:'dévorer', ott:'verslindt',
+    ex:{ infinitief:'Die hond kan een hele kip ___.', ovt:'De wolf ___ zijn prooi.', vtt:'Ze heeft dat boek in één dag ___.' }},
+  { id:'verzinnen', infinitief:'verzinnen', ovt:'verzon', ovt_pl:'verzonnen', vtt:'verzonnen', aux:'hebben', trad:'inventer', ott:'verzint',
+    ex:{ infinitief:'Je moet een beter excuus ___.', ovt:'Hij ___ snel een smoes.', vtt:'Dat verhaal heeft ze helemaal zelf ___.' }},
+  { id:'vreten', infinitief:'vreten', ovt:'vrat', ovt_pl:'vraten', vtt:'gevreten', aux:'hebben', trad:'bouffer / dévorer', ott:'vreet',
+    ex:{ infinitief:'Rupsen kunnen een hele plant kaal ___.', ovt:'De hond ___ alles wat hij vond.', vtt:'De muizen hebben aan de kaas ___.' }},
+  { id:'vriezen', infinitief:'vriezen', ovt:'vroor', ovt_pl:'vroren', vtt:'gevroren', aux:'hebben', trad:'geler', ott:'vriest',
+    ex:{ infinitief:'Vannacht gaat het hard ___.', ovt:'Het ___ tien graden in januari.', vtt:'Het heeft de hele week ___.' }},
+  { id:'waaien', infinitief:'waaien', ovt:'waaide / woei', ovt_pl:'waaiden / woeien', vtt:'gewaaid', aux:'hebben', trad:'souffler (vent) / venter', ott:'waait',
+    ex:{ infinitief:'Aan zee kan het flink ___.', ovt:'Het ___ hard op het strand.', vtt:'Het heeft de hele nacht ___.' }},
+  { id:'wassen', infinitief:'wassen', ovt:'waste', ovt_pl:'wasten', vtt:'gewassen', aux:'hebben', trad:'laver', ott:'wast',
+    ex:{ infinitief:'Je moet je handen ___ voor het eten.', ovt:'Hij ___ elke zaterdag zijn auto.', vtt:'Ik heb mijn haar vanochtend ___.' }},
+  { id:'wegen', infinitief:'wegen', ovt:'woog', ovt_pl:'wogen', vtt:'gewogen', aux:'hebben', trad:'peser', ott:'weegt',
+    ex:{ infinitief:'Kun je dit pakje even ___?', ovt:'De baby ___ drie kilo bij de geboorte.', vtt:'De dokter heeft me gemeten en ___.' }},
+  { id:'werpen', infinitief:'werpen', ovt:'wierp', ovt_pl:'wierpen', vtt:'geworpen', aux:'hebben', trad:'jeter / lancer', ott:'werpt',
+    ex:{ infinitief:'Wie mag de dobbelsteen als eerste ___?', ovt:'Ze ___ een blik op haar horloge.', vtt:'Hij heeft de bal ver over het veld ___.' }},
+  { id:'werven', infinitief:'werven', ovt:'wierf', ovt_pl:'wierven', vtt:'geworven', aux:'hebben', trad:'recruter', ott:'werft',
+    ex:{ infinitief:'De club wil nieuwe leden ___.', ovt:'Het bedrijf ___ vorig jaar honderd mensen.', vtt:'Ze hebben veel vrijwilligers ___.' }},
+  { id:'wijken', infinitief:'wijken', ovt:'week', ovt_pl:'weken', vtt:'geweken', aux:'zijn', trad:'céder / reculer', ott:'wijkt',
+    ex:{ infinitief:'Hij wil voor niemand ___.', ovt:'Ze ___ geen stap van zijn zijde.', vtt:'Het gevaar is nog niet ___.' }},
+  { id:'wijten', infinitief:'wijten', ovt:'weet', ovt_pl:'weten', vtt:'geweten', aux:'hebben', trad:'imputer / attribuer', ott:'wijt',
+    ex:{ infinitief:'Dat heb je aan jezelf te ___.', ovt:'Hij ___ zijn nederlaag aan pech.', vtt:'Ze heeft het ongeluk aan het slechte weer ___.' }},
+  { id:'wijzen', infinitief:'wijzen', ovt:'wees', ovt_pl:'wezen', vtt:'gewezen', aux:'hebben', trad:'indiquer / montrer', ott:'wijst',
+    ex:{ infinitief:'Kunt u me de weg ___?', ovt:'Ze ___ naar een huis aan de overkant.', vtt:'Hij heeft me op een fout ___.' }},
+  { id:'willen', infinitief:'willen', ovt:'wilde / wou', ovt_pl:'wilden / wouden', vtt:'gewild', aux:'hebben', trad:'vouloir', ott:'wil',
+    ex:{ infinitief:'Je moet het echt ___, anders lukt het niet.', ovt:'Ze ___ gisteren niet meekomen.', vtt:'Dat heb ik altijd al ___.' }},
+  { id:'winden', infinitief:'winden', ovt:'wond', ovt_pl:'wonden', vtt:'gewonden', aux:'hebben', trad:'enrouler', ott:'windt',
+    ex:{ infinitief:'Je moet het touw om de paal ___.', ovt:'Ze ___ een sjaal om haar hals.', vtt:'Hij heeft het verband om zijn arm ___.' }},
+  { id:'winnen', infinitief:'winnen', ovt:'won', ovt_pl:'wonnen', vtt:'gewonnen', aux:'hebben', trad:'gagner', ott:'wint',
+    ex:{ infinitief:'Wie zal de wedstrijd ___?', ovt:'Ons team ___ met twee tegen één.', vtt:'Ze heeft een reis naar Spanje ___.' }},
+  { id:'wreken', infinitief:'wreken', ovt:'wreekte', ovt_pl:'wreekten', vtt:'gewroken', aux:'hebben', trad:'venger', ott:'wreekt',
+    ex:{ infinitief:'Hij wil de dood van zijn broer ___.', ovt:'De ridder ___ zijn vader.', vtt:'Ze heeft zich op haar vijanden ___.' }},
+  { id:'wrijven', infinitief:'wrijven', ovt:'wreef', ovt_pl:'wreven', vtt:'gewreven', aux:'hebben', trad:'frotter', ott:'wrijft',
+    ex:{ infinitief:'Je moet niet in je ogen ___.', ovt:'Hij ___ zijn koude handen warm.', vtt:'Ze heeft de tafel helemaal droog ___.' }},
+  { id:'zeggen', infinitief:'zeggen', ovt:'zei / zegde', ovt_pl:'zeiden / zegden', vtt:'gezegd', aux:'hebben', trad:'dire', ott:'zegt',
+    ex:{ infinitief:'Wat wil je daarmee ___?', ovt:'Ze ___ dat ze moe was.', vtt:'Dat heb ik je al drie keer ___.' }},
+  { id:'zenden', infinitief:'zenden', ovt:'zond', ovt_pl:'zonden', vtt:'gezonden', aux:'hebben', trad:'envoyer', ott:'zendt',
+    ex:{ infinitief:'We zullen u de documenten per post ___.', ovt:'De koning ___ een boodschapper naar de stad.', vtt:'Ze hebben hulp naar het rampgebied ___.' }},
+  { id:'zingen', infinitief:'zingen', ovt:'zong', ovt_pl:'zongen', vtt:'gezongen', aux:'hebben', trad:'chanter', ott:'zingt',
+    ex:{ infinitief:'Kun jij dat liedje ___?', ovt:'Het koor ___ prachtig.', vtt:'We hebben de hele avond ___.' }},
+  { id:'zinken', infinitief:'zinken', ovt:'zonk', ovt_pl:'zonken', vtt:'gezonken', aux:'zijn', trad:'couler / sombrer', ott:'zinkt',
+    ex:{ infinitief:'Een steen zal altijd ___.', ovt:'Het schip ___ binnen een uur.', vtt:'De boot is tijdens de storm ___.' }},
+  { id:'zoeken', infinitief:'zoeken', ovt:'zocht', ovt_pl:'zochten', vtt:'gezocht', aux:'hebben', trad:'chercher', ott:'zoekt',
+    ex:{ infinitief:'Ik moet mijn bril ___.', ovt:'Hij ___ overal naar zijn sleutels.', vtt:'We hebben uren naar een parkeerplaats ___.' }},
+  { id:'zuigen', infinitief:'zuigen', ovt:'zoog', ovt_pl:'zogen', vtt:'gezogen', aux:'hebben', trad:'sucer / aspirer', ott:'zuigt',
+    ex:{ infinitief:'De baby wil op zijn duim ___.', ovt:'Het kind ___ aan een rietje.', vtt:'De mug heeft bloed uit mijn arm ___.' }},
+  { id:'zuipen', infinitief:'zuipen', ovt:'zoop', ovt_pl:'zopen', vtt:'gezopen', aux:'hebben', trad:'picoler / boire (animaux)', ott:'zuipt',
+    ex:{ infinitief:'Die auto kan flink benzine ___.', ovt:'Het paard ___ een hele emmer water.', vtt:'Ze hebben de hele nacht ___.' }},
+  { id:'zullen', infinitief:'zullen', ovt:'zou', ovt_pl:'zouden', vtt:'', aux:'', trad:'(auxiliaire du futur)', ott:'zal',
+    ex:{ ovt:'Hij ___ me gisteren bellen.' }},
+  { id:'zweren', infinitief:'zweren', ovt:'zwoer', ovt_pl:'zwoeren', vtt:'gezworen', aux:'hebben', trad:'jurer', ott:'zweert',
+    ex:{ infinitief:'Ik durf te ___ dat het waar is.', ovt:'Hij ___ dat hij onschuldig was.', vtt:'Ze heeft trouw aan haar land ___.' }},
+  { id:'zwerven', infinitief:'zwerven', ovt:'zwierf', ovt_pl:'zwierven', vtt:'gezworven', aux:'hebben', trad:'errer / vagabonder', ott:'zwerft',
+    ex:{ infinitief:'Hij houdt ervan door de stad te ___.', ovt:'De hond ___ dagenlang door het bos.', vtt:'Ze heeft jaren door Azië ___.' }},
+  { id:'zwijgen', infinitief:'zwijgen', ovt:'zweeg', ovt_pl:'zwegen', vtt:'gezwegen', aux:'hebben', trad:'se taire', ott:'zwijgt',
+    ex:{ infinitief:'Soms is het beter te ___.', ovt:'Hij ___ de hele avond.', vtt:'Ze heeft jarenlang over het geheim ___.' }},
 ];
 
 const VB_FORM_LABELS = { infinitief: 'Infinitif', ott: 'O.T.T.', ovt: 'O.V.T.', vtt: 'V.T.T.' };
@@ -8331,11 +8651,35 @@ function vbShuffle(a) {
   return a;
 }
 
+/* ── Ma liste ──
+   L'utilisateur peut retirer des verbes (onglet Verbes) : ils quittent la liste,
+   le quiz grille et cet entraîneur. Par navigateur, comme la progression. */
+const VB_HIDDEN_KEY = 'lazypo_verbs_hidden';
+let vbHidden = new Set();
+function vbLoadHidden() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(VB_HIDDEN_KEY) || '[]');
+    vbHidden = new Set(Array.isArray(ids) ? ids : []);
+  } catch { vbHidden = new Set(); }
+}
+function vbSaveHidden() {
+  try { localStorage.setItem(VB_HIDDEN_KEY, JSON.stringify([...vbHidden])); } catch { /* quota */ }
+}
+function vbVisible()  { return VB_VERBS.filter(v => !vbHidden.has(v.id)); }
+/* Interrogeables : visibles et dotés d'un participe (« zullen » n'en a pas). */
+function vbPlayable() { return VB_VERBS.filter(v => v.vtt && !vbHidden.has(v.id)); }
+/* « joeg / jaagde » : l'une des deux formes suffit. */
+function vbFormOk(given, right) {
+  const alts  = (right || '').split('/').map(f => f.toLowerCase().trim());
+  const parts = (given || '').toLowerCase().split(/[\/,]/).map(f => f.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return parts.length > 0 && parts.every(f => alts.includes(f));
+}
+
 /* ── Queue ── */
 function vbBuildQueue(count, formFilter) {
   const forms = formFilter === 'all' ? ['infinitief', 'ott', 'ovt', 'vtt'] : [formFilter];
   let pool = [];
-  VB_VERBS.forEach(v => forms.forEach(f => pool.push({ verb: v, form: f })));
+  vbPlayable().forEach(v => forms.forEach(f => pool.push({ verb: v, form: f })));
 
   pool.sort((a, b) => {
     const ra = vbProgress[a.verb.id]?.attempts
@@ -8352,7 +8696,7 @@ function vbBuildQueue(count, formFilter) {
 
 /* ── MCQ distractors ── */
 function vbGetOptions(verb, form, correct) {
-  const pool = vbShuffle(VB_VERBS.filter(v => v.id !== verb.id).map(v => v[form]));
+  const pool = vbShuffle([...new Set(VB_VERBS.filter(v => v.id !== verb.id).map(v => v[form]).filter(f => f && f !== correct))]);
   return vbShuffle([correct, ...pool.slice(0, 3)]);
 }
 
@@ -8395,7 +8739,7 @@ function vbShowQuestion() {
     // Generate choices: correct + 3 distractors
     const correct = q.verb[q.form];
     const distractors = vbShuffle(
-      VB_VERBS.filter(v => v.id !== q.verb.id).map(v => v[q.form]).filter(Boolean)
+      [...new Set(VB_VERBS.filter(v => v.id !== q.verb.id).map(v => v[q.form]).filter(f => f && f !== correct))]
     ).slice(0, 3);
     const choices = vbShuffle([correct, ...distractors]);
     mcqZone.innerHTML = choices.map(c => `
@@ -8464,7 +8808,7 @@ function vbCheckText() {
   const given  = inp.value.trim();
   if (!given) return;
   const correct = q.verb[q.form];
-  const isOk    = given.toLowerCase() === correct.toLowerCase();
+  const isOk    = vbFormOk(given, correct);
   inp.disabled  = true;
   inp.className = 'qz-answer-input ' + (isOk ? 'correct-flash' : 'wrong-flash');
   document.getElementById('vb-check-btn').style.display = 'none';
@@ -8553,12 +8897,12 @@ function vbShowProgress() {
   document.getElementById('vb-ref-link-row').style.display  = 'none';
   document.getElementById('vb-progress-panel').style.display = 'block';
 
-  const tested   = VB_VERBS.filter(v => vbProgress[v.id]?.attempts > 0);
-  const mastered = VB_VERBS.filter(v => {
+  const tested   = vbPlayable().filter(v => vbProgress[v.id]?.attempts > 0);
+  const mastered = vbPlayable().filter(v => {
     const p = vbProgress[v.id];
     return p?.attempts >= 3 && (p.correct / p.attempts) >= 0.8;
   }).length;
-  const needs = VB_VERBS.filter(v => {
+  const needs = vbPlayable().filter(v => {
     const p = vbProgress[v.id];
     return p?.attempts > 0 && (p.correct / p.attempts) < 0.5;
   }).length;
@@ -8566,12 +8910,12 @@ function vbShowProgress() {
     ? Math.round(tested.reduce((s, v) => s + vbProgress[v.id].correct / vbProgress[v.id].attempts, 0) / tested.length * 100)
     : null;
 
-  document.getElementById('vb-ps-tested').textContent   = `${tested.length} / ${VB_VERBS.length}`;
+  document.getElementById('vb-ps-tested').textContent   = `${tested.length} / ${vbPlayable().length}`;
   document.getElementById('vb-ps-mastered').textContent = mastered;
   document.getElementById('vb-ps-needs').textContent    = needs;
   document.getElementById('vb-ps-avg').textContent      = avg !== null ? avg + '%' : '—';
 
-  document.getElementById('vb-prog-tbody').innerHTML = VB_VERBS.map(v => {
+  document.getElementById('vb-prog-tbody').innerHTML = vbPlayable().map(v => {
     const p    = vbProgress[v.id];
     const att  = p?.attempts || 0;
     const cor  = p?.correct  || 0;
@@ -8600,15 +8944,15 @@ function vbShowRef() {
   document.getElementById('vb-ref-panel').style.display    = 'block';
   document.getElementById('vb-ref-link-row').style.display  = 'none';
 
-  document.getElementById('vb-ref-tbody').innerHTML = VB_VERBS.map(v => `
+  document.getElementById('vb-ref-tbody').innerHTML = vbVisible().map(v => `
     <tr>
       <td style="font-weight:700;font-family:'DM Mono',monospace">${escHtml(v.infinitief)}</td>
       <td style="font-size:12px;color:var(--accent);font-style:italic">${escHtml(v.trad)}</td>
       <td style="font-family:'DM Mono',monospace;color:#a78bfa">${escHtml(v.ott || '—')}</td>
       <td style="font-family:'DM Mono',monospace;color:var(--accent2)">${escHtml(v.ovt)}</td>
       <td style="font-family:'DM Mono',monospace;color:var(--muted)">${escHtml(v.ovt_pl)}</td>
-      <td style="font-family:'DM Mono',monospace;color:#86efac">${escHtml(v.vtt)}</td>
-      <td style="font-size:12px;color:var(--muted)">${v.aux}</td>
+      <td style="font-family:'DM Mono',monospace;color:#86efac">${escHtml(v.vtt || '—')}</td>
+      <td style="font-size:12px;color:var(--muted)">${escHtml(v.aux || '—')}</td>
     </tr>`).join('');
 }
 
@@ -8624,7 +8968,7 @@ function vbBackToSetup() {
 /* ── Controls ── */
 function vbUpdateNote() {
   const forms  = vbFormFilter === 'all' ? 4 : 1;
-  const total  = VB_VERBS.length * forms;
+  const total  = vbPlayable().length * forms;
   const n      = vbCount === 'all' ? total : Math.min(vbCount, total);
   document.getElementById('vb-avail-note').textContent = `${n} question${n > 1 ? 's' : ''} sur ${total} disponibles`;
 }
@@ -8658,6 +9002,7 @@ document.querySelectorAll('#vb-mode-pills .qz-pill').forEach(btn => {
 document.getElementById('vb-start-btn').addEventListener('click', () => {
   vbAnswers = []; vbIndex = 0;
   vbQueue = vbBuildQueue(vbCount, vbFormFilter);
+  if (!vbQueue.length) { showToast('Aucun verbe dans ta liste — restaure-en dans l\'onglet Verbes'); return; }
   document.getElementById('vb-setup').style.display         = 'none';
   document.getElementById('vb-ref-link-row').style.display  = 'none';
   document.getElementById('vb-quiz').style.display          = 'block';
@@ -8680,12 +9025,13 @@ document.getElementById('vb-ref-back').addEventListener('click', vbBackToSetup);
 
 /* ── Init ── */
 vbLoadProgress();
+vbLoadHidden();
 vbUpdateNote();
 
 /* ═══════════════════════════════════════════════════════════
    ONGLET VERBES — liste + quiz grille
    ───────────────────────────────────────────────────────────
-   Deuxième entrée vers les mêmes 40 verbes (VB_VERBS) que l'entraîneur du
+   Deuxième entrée vers les mêmes verbes (VB_VERBS) que l'entraîneur du
    chapitre 23 de la Grammaire, qui reste tel quel. Ici :
      · Liste        — le tableau complet, avec une recherche ;
      · Quiz grille  — l'infinitif est donné, on remplit toute la ligne
@@ -8726,39 +9072,154 @@ function vgRate(v) {
   return p && p.attempts ? p.correct / p.attempts : null;
 }
 
-/* ── Liste ── */
+/* ── Liste ──
+   Triée par ordre alphabétique. Un verbe se déplie sur ses phrases d'exemple ;
+   ✕ le retire de « ma liste » (vbHidden) — restaurable dans le panneau du bas. */
+const VG_EX_FORMS = [['infinitief', 'Infinitif'], ['ovt', 'O.V.T.'], ['vtt', 'V.T.T.']];
+const vgExOpen     = new Set();  // verbes dont les exemples sont dépliés
+let vgExAll        = false;      // dernier état du bouton « Afficher les exemples »
+let vgRemovedOpen  = false;      // panneau des verbes supprimés déplié
+let vgRestoreArmed = 0;          // « clique encore » avant de tout restaurer
+
+function vgSorted(list) {
+  return list.slice().sort((x, y) => x.infinitief.localeCompare(y.infinitief, 'nl'));
+}
+/* Phrase d'exemple, le trou rempli par la forme (la première quand il y en a deux). */
+function vgExSentence(v, key) {
+  const tpl = v.ex && v.ex[key];
+  if (!tpl) return '';
+  const form = (v[key] || '').split('/')[0].trim();
+  return escHtml(tpl).replace('___', `<strong class="vg-ex-word ${key}">${escHtml(form)}</strong>`);
+}
+function vgExHtml(v, keys) {
+  return VG_EX_FORMS
+    .filter(([k]) => (!keys || keys.includes(k)) && v.ex && v.ex[k])
+    .map(([k, lbl]) => `<li><span class="vg-ex-lbl">${lbl}</span><span lang="nl">${vgExSentence(v, k)}</span></li>`)
+    .join('');
+}
 function vgRenderList() {
-  const q = vgFold(vgEl('vg-search-input').value.trim());
+  const raw   = vgEl('vg-search-input').value.trim();
+  const q     = vgFold(raw);
+  const mine  = vgSorted(vbVisible());
   const verbs = q
-    ? VB_VERBS.filter(v => vgFold([v.infinitief, v.trad, v.ott, v.ovt, v.ovt_pl, v.vtt].join(' ')).includes(q))
-    : VB_VERBS;
-  vgEl('vg-list-rows').innerHTML = verbs.map(v => `
-    <div class="vg-row vg-cols-list" role="row">
-      <span class="vg-inf" role="cell">${escHtml(v.infinitief)}</span>
+    ? mine.filter(v => vgFold([v.infinitief, v.trad, v.ott, v.ovt, v.ovt_pl, v.vtt].join(' ')).includes(q))
+    : mine;
+  vgEl('vg-list-rows').innerHTML = verbs.map(v => {
+    const id   = escHtml(v.id);
+    const inf  = escHtml(v.infinitief);
+    const open = vgExOpen.has(v.id);
+    return `
+    <div class="vg-row vg-cols-list${open ? ' open' : ''}" role="row" data-id="${id}">
+      <span class="vg-inf" role="cell"><button type="button" class="vg-inf-btn" data-ex="${id}" aria-expanded="${open}"><span class="vg-caret" aria-hidden="true">▸</span>${inf}</button></span>
       <span class="vg-trad" role="cell">${escHtml(v.trad)}</span>
-      <span class="vg-ott" role="cell">${escHtml(v.ott)}</span>
-      <span class="vg-ovt" role="cell">${escHtml(v.ovt)}</span>
-      <span class="vg-ovtpl" role="cell">${escHtml(v.ovt_pl)}</span>
-      <span class="vg-vtt" role="cell">${escHtml(v.vtt)}</span>
-      <span class="vg-aux" role="cell">${escHtml(v.aux)}</span>
-    </div>`).join('');
+      <span class="vg-ott" role="cell" data-l="O.T.T. (hij)">${escHtml(v.ott)}</span>
+      <span class="vg-ovt" role="cell" data-l="O.V.T. sg.">${escHtml(v.ovt)}</span>
+      <span class="vg-ovtpl" role="cell" data-l="O.V.T. pl.">${escHtml(v.ovt_pl)}</span>
+      <span class="vg-vtt" role="cell" data-l="V.T.T.">${escHtml(v.vtt || '—')}</span>
+      <span class="vg-aux" role="cell" data-l="Auxiliaire">${escHtml(v.aux || '—')}</span>
+      <span class="vg-del-cell" role="cell"><button type="button" class="vg-del" data-del="${id}" aria-label="Supprimer ${inf} de ma liste" title="Supprimer de ma liste">✕</button></span>
+    </div>
+    <div class="vg-ex" role="row"${open ? '' : ' hidden'}><div role="cell"><ul>${vgExHtml(v)}</ul></div></div>`;
+  }).join('');
   const empty = vgEl('vg-list-empty');
   empty.hidden = verbs.length > 0;
-  if (!verbs.length) empty.textContent = `Aucun verbe ne correspond à « ${vgEl('vg-search-input').value.trim()} ».`;
-  vgEl('vg-count').textContent = `${verbs.length} sur ${VB_VERBS.length} verbes`;
+  if (!verbs.length) {
+    empty.textContent = mine.length
+      ? `Aucun verbe ne correspond à « ${raw} ».`
+      : 'Ta liste est vide : restaure des verbes ci-dessous.';
+  }
+  vgEl('vg-count').textContent = `${verbs.length} sur ${mine.length} verbes`;
+  const all = vgEl('vg-ex-all');
+  all.textContent = vgExAll ? 'Masquer les exemples' : 'Afficher les exemples';
+  all.setAttribute('aria-pressed', vgExAll);
+  vgRenderRemoved();
+}
+function vgToggleEx(btn) {
+  const row  = btn.closest('.vg-row');
+  const id   = row.dataset.id;
+  const open = !vgExOpen.has(id);
+  if (open) vgExOpen.add(id); else vgExOpen.delete(id);
+  row.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', open);
+  row.nextElementSibling.hidden = !open;
+}
+function vgToggleAllEx() {
+  vgExAll = !vgExAll;
+  vgExOpen.clear();
+  if (vgExAll) vbVisible().forEach(v => vgExOpen.add(v.id));
+  vgRenderList();
+}
+
+/* ── Supprimer / restaurer un verbe ── */
+function vgRenderRemoved() {
+  const gone = vgSorted(VB_VERBS.filter(v => vbHidden.has(v.id)));
+  const n    = gone.length;
+  if (!n) vgRemovedOpen = false;
+  vgEl('vg-removed').hidden = n === 0;
+  vgEl('vg-removed-count').textContent = `${n} verbe${n > 1 ? 's' : ''} supprimé${n > 1 ? 's' : ''} de ta liste`;
+  const toggle = vgEl('vg-removed-toggle');
+  toggle.textContent = vgRemovedOpen ? 'Masquer' : 'Voir';
+  toggle.setAttribute('aria-expanded', vgRemovedOpen);
+  const list = vgEl('vg-removed-list');
+  list.hidden = !vgRemovedOpen;
+  list.innerHTML = gone.map(v =>
+    `<button type="button" class="vg-chip" data-restore="${escHtml(v.id)}" aria-label="Restaurer ${escHtml(v.infinitief)}">${escHtml(v.infinitief)} <span aria-hidden="true">↩ restaurer</span></button>`
+  ).join('');
+}
+function vgRemoveVerb(id) {
+  const v = VB_VERBS.find(x => x.id === id);
+  if (!v || vbHidden.has(id)) return;
+  /* Le focus passe au ✕ du verbe suivant : on peut en retirer plusieurs d'affilée. */
+  const rows   = [...document.querySelectorAll('#vg-list-rows .vg-row')];
+  const i      = rows.findIndex(r => r.dataset.id === id);
+  const nextId = (rows[i + 1] || rows[i - 1])?.dataset.id;
+  vbHidden.add(id);
+  vbSaveHidden();
+  vgExOpen.delete(id);
+  vgRenderList();
+  vbUpdateNote();
+  const next = nextId && [...document.querySelectorAll('#vg-list-rows .vg-row')].find(r => r.dataset.id === nextId);
+  (next ? next.querySelector('.vg-del') : vgEl('vg-search-input')).focus({ preventScroll: true });
+  showToast(`« ${v.infinitief} » supprimé — restaurable en bas de la liste`);
+}
+function vgRestoreVerb(id) {
+  const v = VB_VERBS.find(x => x.id === id);
+  if (!vbHidden.delete(id)) return;
+  vbSaveHidden();
+  vgRenderList();
+  vbUpdateNote();
+  (vbHidden.size ? vgEl('vg-removed-toggle') : vgEl('vg-search-input')).focus({ preventScroll: true });
+  if (v) showToast(`« ${v.infinitief} » de retour dans ta liste`);
+}
+function vgRestoreAll() {
+  const n = VB_VERBS.filter(v => vbHidden.has(v.id)).length;
+  if (!n) return;
+  /* Une liste triée à la main ne se défait pas sur un seul clic. */
+  if (n > 1 && Date.now() - vgRestoreArmed > 5000) {
+    vgRestoreArmed = Date.now();
+    showToast(`Clique encore une fois pour restaurer les ${n} verbes`);
+    return;
+  }
+  vgRestoreArmed = 0;
+  vbHidden.clear();
+  vbSaveHidden();
+  vgRenderList();
+  vbUpdateNote();
+  vgEl('vg-search-input').focus({ preventScroll: true });
+  showToast(n > 1 ? `${n} verbes restaurés` : 'Verbe restauré');
 }
 
 /* ── Choix des verbes d'une grille ── */
 function vgSplitByNeed() {
   const weak = [], fresh = [], solid = [];
-  VB_VERBS.forEach(v => {
+  vbPlayable().forEach(v => {
     const r = vgRate(v);
     (r === null ? fresh : r < VG_WEAK_BELOW ? weak : solid).push(v);
   });
   return { weak, fresh, solid };
 }
 function vgPickVerbs() {
-  if (vgPick !== 'weak') return vbShuffle(VB_VERBS.slice()).slice(0, vgCount);
+  if (vgPick !== 'weak') return vbShuffle(vbPlayable()).slice(0, vgCount);
   /* Les plus faibles d'abord, puis les jamais testés, puis le reste. */
   const { weak, fresh, solid } = vgSplitByNeed();
   vbShuffle(weak).sort((a, b) => vgRate(a) - vgRate(b));
@@ -8786,6 +9247,11 @@ function vgPickNote() {
 
 /* ── Grille à remplir ── */
 function vgRenderGrid() {
+  vgEl('vg-check').disabled = vgRows.length === 0;
+  if (!vgRows.length) {
+    vgEl('vg-grid-rows').innerHTML = '<p class="vg-empty">Aucun verbe dans ta liste : restaure-en depuis la vue Liste.</p>';
+    return;
+  }
   vgEl('vg-grid-rows').innerHTML = vgRows.map(v => {
     const inf = escHtml(v.infinitief);
     const cells = VG_FIELDS.map(f => {
@@ -8849,17 +9315,22 @@ function vgCanDiscard() {
 /* ── Correction ── */
 function vgCellOk(v, key, given) {
   if (!given) return false;                                  // case vide = erreur
-  if (key === 'aux') return given === v.aux;
+  /* « hebben / zijn » : les deux auxiliaires s'emploient, l'un ou l'autre est juste. */
+  if (key === 'aux') return v.aux.split('/').map(x => x.trim()).includes(given);
   if (key === 'trad') {
-    /* « conduire / rouler » : une seule des deux suffit, les deux sont admises. */
-    const alts  = v.trad.split('/').map(normalizeAnswer).filter(Boolean);
+    /* « conduire / rouler » : une seule des deux suffit, les deux sont admises.
+       « sentir (odeur) » : la précision entre parenthèses n'est pas exigée. */
+    const alts  = v.trad.split('/').flatMap(t => [t, t.replace(/\([^)]*\)/g, ' ')]).map(normalizeAnswer).filter(Boolean);
     const parts = given.split(/[\/,;]/).map(normalizeAnswer).filter(Boolean);
     return parts.length > 0 && parts.every(p => alts.includes(p));
   }
-  let g = vgNl(given);
-  /* « is gegaan », « heeft gehad » : l'auxiliaire a sa propre colonne. */
-  if (key === 'vtt') g = g.replace(/^(is|heeft|ben|heb|zijn|hebben) (?=\S)/, '');
-  return v[key].split('/').map(vgNl).includes(g);
+  /* « joeg / jaagde » : l'une des deux formes suffit, les deux sont admises.
+     « is gegaan », « heeft gehad » : l'auxiliaire a sa propre colonne. */
+  const alts  = v[key].split('/').map(vgNl);
+  const parts = vgNl(given).split(/\s*[\/,]\s*/)
+    .map(p => key === 'vtt' ? p.replace(/^(is|heeft|ben|heb|zijn|hebben) (?=\S)/, '') : p)
+    .filter(Boolean);
+  return parts.length > 0 && parts.every(p => alts.includes(p));
 }
 function vgCheck() {
   if (vgPhase !== 'fill' || !vgRows.length) return;
@@ -8929,6 +9400,7 @@ function vgRenderResult() {
     return `<div class="vg-row vg-cols-result">
       <span class="vg-inf">${escHtml(row.verb.infinitief)}</span>${cells}
       <span class="vg-score${ok ? ' perfect' : ''}">${ok ? 'Parfait' : `${row.right} / ${perCell}`}</span>
+      <ul class="vg-res-ex">${vgExHtml(row.verb, ['ovt', 'vtt'])}</ul>
     </div>`;
   }).join('');
 
@@ -8972,6 +9444,19 @@ document.querySelectorAll('#view-verbes .vg-switch-btn').forEach(b => {
   b.addEventListener('click', () => { if (b.dataset.vgView !== vgView) vgSetView(b.dataset.vgView); });
 });
 vgEl('vg-search-input').addEventListener('input', vgRenderList);
+vgEl('vg-list-rows').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del) { vgRemoveVerb(del.dataset.del); return; }
+  const ex = e.target.closest('[data-ex]');
+  if (ex) vgToggleEx(ex);
+});
+vgEl('vg-ex-all').addEventListener('click', vgToggleAllEx);
+vgEl('vg-removed-toggle').addEventListener('click', () => { vgRemovedOpen = !vgRemovedOpen; vgRenderRemoved(); });
+vgEl('vg-removed-all').addEventListener('click', vgRestoreAll);
+vgEl('vg-removed-list').addEventListener('click', e => {
+  const chip = e.target.closest('[data-restore]');
+  if (chip) vgRestoreVerb(chip.dataset.restore);
+});
 document.querySelectorAll('#vg-count-pills .qz-pill').forEach(b => {
   b.addEventListener('click', () => {
     const n = +b.dataset.n;

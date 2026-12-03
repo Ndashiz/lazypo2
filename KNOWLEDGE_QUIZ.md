@@ -35,7 +35,7 @@ Le Knowledge Quiz est un entraîneur bilingue avec **7 onglets** dans `quiz.html
 4. **🌍 Multi** — fil social, classement, Challenge Back, réactions.
 5. **📖 Grammaire** — 23 chapitres de grammaire NL : théorie + exercices notés (voir §12).
 6. **🗂️ Storycards** — textes courts à apprendre par cœur, un thème par carte : ajouter, relire en passant d'une carte à l'autre, modifier, supprimer (voir §12bis).
-7. **🔤 Verbes** — les 40 verbes irréguliers NL : la liste complète avec recherche, et un **quiz grille** où l'infinitif est donné et où l'on remplit toute la ligne (voir §12ter).
+7. **🔤 Verbes** — 164 verbes forts et irréguliers NL : la liste avec recherche et phrases d'exemple, d'où l'on peut supprimer des verbes, et un **quiz grille** où l'infinitif est donné et où l'on remplit toute la ligne (voir §12ter).
 
 Les **verbes irréguliers NL** ont deux entrées sur les mêmes données (`VB_VERBS`) et la même progression : l'onglet 🔤 Verbes ci-dessus, et le chapitre 23 du module Grammaire (`isVerbesModule` → `grShowVerbesEmbed()`), qui garde l'entraîneur de conjugaison forme par forme.
 
@@ -111,6 +111,7 @@ Caractéristiques clés : répétition espacée à étapes (réception puis prod
 | Clé | Contenu |
 |-----|---------|
 | `lazypo_quiz_log` | Array `{date, words, correct, durationSec, kind}` — calcul de streak local (fallback 28 j si `xp_daily_log` indispo) ; la dernière séance ajuste la suivante (§5). |
+| `lazypo_verbs_hidden` | Verbes supprimés de « ma liste » `[verbId, …]` (onglet Verbes, §12ter) : ils quittent la liste, le quiz grille et l'entraîneur du ch. 23. Par navigateur, restaurables. |
 | `lazypo_verbs_progress` | Progression verbes NL `{verbId: {correct, attempts, …}}` — partagée par l'entraîneur du ch. 23 (une tentative par forme demandée) et le quiz grille de l'onglet Verbes (une tentative par ligne, §12ter). |
 | `lazypo_new_intro` | `{date (locale), count}` — nouveaux mots introduits aujourd'hui sur cet appareil. Repli seulement : la base (`first_tested`, `quiz_answers`) compte tous les appareils. |
 | `lazypo_srs_settings` | Copie locale de `quiz_settings` — repli si la table n'existe pas. |
@@ -765,11 +766,12 @@ le thème « Presentation » et le texte pour se présenter. Pas de quiz, pas d'
 
 ## 12ter. Onglet Verbes (liste + quiz grille)
 
-Onglet **🔤 Verbes** — les 40 verbes irréguliers néerlandais de `VB_VERBS`, les mêmes que
-l'entraîneur du chapitre 23 (§12), qui reste inchangé. Interface en français, deux vues
+Onglet **🔤 Verbes** — les 164 verbes forts et irréguliers néerlandais de `VB_VERBS`, les mêmes que
+l'entraîneur du chapitre 23 (§12), qui interroge donc la même liste (verbes supprimés exclus).
+Interface en français, deux vues
 (bascule **Liste | Quiz grille**), aucune table Supabase.
 
-**Liste** — le tableau complet : infinitif, traduction, O.T.T. (hij), O.V.T. sg., O.V.T. pl.,
+**Liste** — le tableau, par ordre alphabétique : infinitif, traduction, O.T.T. (hij), O.V.T. sg., O.V.T. pl.,
 V.T.T. et auxiliaire. La recherche ignore les accents et porte aussi sur les formes
 conjuguées (« ging » retrouve *gaan*).
 
@@ -777,7 +779,7 @@ conjuguées (« ging » retrouve *gaan*).
 (traduction, O.V.T. sg., O.V.T. pl., V.T.T., auxiliaire `hebben` / `zijn`). L'O.T.T. est
 montré dans la liste mais n'est pas demandé.
 
-- Réglages : **5 / 10 / 20 / les 40** verbes ; **Au hasard** ou **À retravailler** — d'abord
+- Réglages : **5 / 10 / 20 / 40** verbes ; **Au hasard** ou **À retravailler** — d'abord
   les verbes sous 80 % de réussite (`VG_WEAK_BELOW`), du plus faible au moins faible, puis les
   jamais testés, puis le reste. Un bandeau dit de quoi la grille est faite.
 - Entrée ou Tab passe à la case suivante. Toute la grille est corrigée d'un coup par
@@ -800,6 +802,23 @@ montré dans la liste mais n'est pas demandé.
   grille entamée demande un second clic dans les 5 secondes (`vgCanDiscard()`), annoncé par un toast.
 - Sous 720 px, chaque verbe du quiz et de la correction devient une fiche (deux cases par
   ligne) au lieu d'une ligne de tableau ; la liste, elle, défile horizontalement.
+- **Données** (`VB_VERBS`) : 164 verbes — les 40 d'origine plus les verbes forts et irréguliers
+  les plus courants. Par verbe : `infinitief`, `ott`, `ovt`, `ovt_pl`, `vtt`, `aux`, `trad` et
+  trois phrases à trou `ex: {infinitief, ovt, vtt}`. Conventions : deux formes admises s'écrivent
+  « joeg / jaagde » (l'une suffit, `vbFormOk()` / `vgCellOk()`), `aux: 'hebben / zijn'` quand les
+  deux s'emploient (l'un ou l'autre est juste), une précision entre parenthèses dans `trad`
+  (« sentir (odeur) ») n'est pas exigée. « zullen » n'a pas de participe : il est montré dans la
+  liste mais jamais interrogé (`vbPlayable()` l'écarte). Les phrases d'exemple sont rédigées
+  pour LazyPO — ne pas recopier celles d'un manuel.
+- **Phrases d'exemple** : dans la liste, un clic sur l'infinitif déplie ses trois phrases, la
+  forme mise en évidence (`vgExSentence()`) ; « Afficher les exemples » les déplie toutes. Dans
+  la correction, chaque verbe rappelle ses phrases O.V.T. et V.T.T.
+- **Supprimer un verbe** : le ✕ de la ligne le retire de « ma liste » — immédiatement, sans
+  confirmation puisque c'est réversible. Les identifiants vont dans `lazypo_verbs_hidden`
+  (`vbHidden`, par navigateur comme la progression). Un verbe supprimé quitte la liste, le quiz
+  grille **et** l'entraîneur du chapitre 23 (`vbVisible()` / `vbPlayable()`). Le panneau
+  « N verbes supprimés » sous la liste restaure un verbe (une pastille) ou tous (second clic
+  dans les 5 secondes : une liste triée à la main ne se défait pas sur un seul clic).
 - Code : bloc « ONGLET VERBES » de `quiz.html`, préfixe `vg` (`vgRenderList`, `vgPickVerbs`,
   `vgNewGrid`, `vgCheck`, `vgRenderResult`), placé juste après le module `vb*` dont il
   réutilise `VB_VERBS`, `vbProgress`, `vbRecord` et `vbShuffle`.
@@ -872,7 +891,8 @@ Commits notables (récent → ancien) :
 
 **Onglet Verbes (décembre 2026)**
 
-- Onglet 🔤 Verbes : liste des 40 verbes irréguliers NL avec recherche, et quiz grille (infinitif donné, on remplit traduction, O.V.T. sg./pl., V.T.T. et auxiliaire) avec correction d'un coup et rattrapage des verbes ratés — progression partagée avec le chapitre 23, aucune table
+- Liste portée de 40 à 164 verbes (verbes forts et irréguliers les plus courants), phrases d'exemple dépliables dans la liste et rappelées dans la correction, suppression / restauration de verbes (`lazypo_verbs_hidden`), formes doubles (« joeg / jaagde ») et auxiliaire double (« hebben / zijn ») acceptés
+- Onglet 🔤 Verbes : liste des verbes irréguliers NL avec recherche, et quiz grille (infinitif donné, on remplit traduction, O.V.T. sg./pl., V.T.T. et auxiliaire) avec correction d'un coup et rattrapage des verbes ratés — progression partagée avec le chapitre 23, aucune table
 
 **Storycards (décembre 2026)**
 
