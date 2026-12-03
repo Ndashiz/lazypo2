@@ -2448,6 +2448,21 @@ graph TB
 
     <p>Changements significatifs des dernières releases — pour le détail complet voir <code>git log</code> ou les PR mergées sur <code>main</code>.</p>
 
+    <h3>Décembre 2026 — 🔤 Quiz : taux de réussite des verbes</h3>
+    <ul style="padding-left: 24px; margin-bottom: 18px;">
+      <li>L'onglet Verbes reprend les logiques de la liste de vocabulaire : un <strong>taux de réussite</strong> par
+          verbe (<code>srsRate()</code>, moyenne des 10 dernières tentatives), affiché en pourcentage + barre dans
+          une colonne triable, et un bandeau de chiffres (testés, réussite moyenne, maîtrisés, à retravailler).</li>
+      <li>Filtres de niveau (Débutant / Intermédiaire / Avancé) et drapeau <strong>🚩 Étudier plus tard</strong>,
+          stocké par navigateur dans <code>lazypo_verbs_flagged</code>.</li>
+      <li>Quiz grille : sélections « À retravailler » (jamais testé ou sous 60 %) et « 🚩 Étudier plus tard » ;
+          la correction rappelle la réussite de chaque verbe.</li>
+      <li><strong>Séance du jour</strong> pour les verbes : le moteur de répétition espacée des mots
+          (<code>srsNext()</code>, <code>srsComposeDaily()</code>) appliqué aux lignes du quiz grille — révisions
+          dues au jour près, 5 nouveaux verbes par jour, prochaine révision affichée dans la liste et la
+          correction. Calendrier stocké dans <code>lazypo_verbs_progress</code> : aucune table, aucune migration.</li>
+    </ul>
+
     <h3>Décembre 2026 — 🔤 Quiz : 164 verbes, phrases d'exemple, suppression</h3>
     <ul style="padding-left: 24px; margin-bottom: 18px;">
       <li>La liste des verbes irréguliers néerlandais passe de 40 à <strong>164</strong> (verbes forts et irréguliers
