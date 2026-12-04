@@ -3085,7 +3085,7 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
           <div class="qz-pill-group" id="lv-lang-pills" role="group" aria-label="Langue des niveaux" style="margin-bottom:14px;" hidden></div>
           <div class="lv-head" id="lv-head"></div>
           <div class="lv-map" id="lv-map"></div>
-          <p class="qz-avail-note" style="margin-top:14px;">Un niveau = 300 mots, dans l'ordre où tu les as ajoutés. Chaque étape de 30 mots se valide à 90 % ; quand toutes le sont, l'examen (50 mots tirés au hasard, 90 %) débloque le niveau suivant. Une série arrêtée avant la fin ne compte pas.</p>
+          <p class="qz-avail-note" style="margin-top:14px;">Un niveau = 300 mots, dans l'ordre où tu les as ajoutés. Chaque étape pose 100 mots du niveau et se valide à 90 % ; si tu la rates, la tentative suivante pose d'autres mots, pour travailler les 300. Quand toutes les étapes sont validées, l'examen (50 mots tirés au hasard, 90 %) débloque le niveau suivant. Une série arrêtée avant la fin ne compte pas.</p>
         </div>
 
         <button class="btn-primary" id="btn-start-quiz" style="width:100%;padding:13px;font-size:15px;" disabled>
@@ -6618,13 +6618,16 @@ document.getElementById('quiz-verb-fields').addEventListener('keydown', e => {
 /* ═══════════════════════════════════════════════════════════
    NIVEAUX
    Le vocabulaire en tranches de 300 mots, dans l'ordre d'ajout (celui de la
-   colonne #), une échelle par langue. Un niveau = 10 étapes de 30 mots à
+   colonne #), une échelle par langue. Un niveau = 3 étapes de 100 mots à
    valider à 90 %, puis un examen de 50 mots tirés au hasard, à 90 % aussi, qui
    débloque le niveau suivant. L'étoile : le même examen en sens inverse.
+   Une étape n'a pas de mots attitrés : elle pose les mots du niveau travaillés
+   le moins récemment, donc une étape retentée pose d'autres mots et trois
+   étapes font le tour des 300.
    Progression : localStorage + table quiz_levels (quiz_levels_schema.sql) ;
    sans la table, elle reste dans ce navigateur.
 ═══════════════════════════════════════════════════════════ */
-const LV = { SIZE: 300, STEP: 30, EXAM: 50, PASS: 0.9 };
+const LV = { SIZE: 300, STEP: 100, EXAM: 50, PASS: 0.9 };
 const LV_KEY = 'lazypo_quiz_levels';
 const LV_LANG_NAME = { NL: 'Néerlandais', EN: 'Anglais', FR: 'Français' };
 let lvState        = {};      // { NL: { levels: { '1': { steps: { '1': {best, tries, passed_at} }, exam, star, missed, missed_at } } } }
@@ -6633,6 +6636,7 @@ let lvLang         = null;
 let lvOpen         = null;    // niveau déplié dans la carte
 let lvSession      = null;    // séance en cours : { lang, level, type: 'step'|'exam'|'star'|'review', step }
 let lvLast         = null;    // issue de la dernière séance, pour l'écran de résultats
+let lvAskedAt      = {};      // word_id → dernière fois posé dans une séance de niveau (cette page)
 
 function lvPct(x) { return Math.round((x || 0) * 100) + ' %'; }
 function lvLangs() {
@@ -6659,7 +6663,7 @@ function lvInfo(lang, n) {
   const steps  = [];
   for (let s = 1; s <= nSteps; s++) {
     const rec = node.steps[s] || {};
-    steps.push({ s, count: Math.min(LV.STEP, words.length - (s - 1) * LV.STEP),
+    steps.push({ s, count: Math.min(LV.STEP, words.length),
                  best: rec.tries ? (rec.best || 0) : null, passed: !!rec.passed_at });
   }
   const prev = n > 1 ? lvNode(lang, n - 1) : null;
@@ -6760,7 +6764,7 @@ function lvCardHtml(i, lang, isCurrent) {
       const c   = x.passed ? ' passed' : x.best !== null ? ' tried' : '';
       const sub = x.passed ? `✓ ${lvPct(x.best)}` : x.best !== null ? lvPct(x.best) : `${x.count} mots`;
       return `<button type="button" class="lv-step${c}${x.s === nextStep ? ' next' : ''}" data-lv-act="step" data-level="${i.n}" data-step="${x.s}"
-        title="${x.passed ? 'Étape validée — la refaire ne l\'annule pas' : 'Il faut 90 % pour valider l\'étape'}">Étape ${x.s}<small>${sub}</small></button>`;
+        title="${x.passed ? 'Étape validée — la refaire ne l\'annule pas' : 'Il faut 90 % pour valider l\'étape — chaque tentative pose d\'autres mots'}">Étape ${x.s}<small>${sub}</small></button>`;
     }).join('');
     const examSize = Math.min(LV.EXAM, i.count);
     const target   = (LV_LANG_NAME[lang] || lang).toLowerCase();
@@ -6823,10 +6827,10 @@ document.getElementById('levels-panel').addEventListener('click', e => {
 });
 
 /* ── Séance d'un niveau ── */
-function lvPickUnique(words, n) {
+function lvPickUnique(words, n, keepOrder = false) {
   const seen = new Set(), out = [];
   const pool = [...words];
-  shuffle(pool);
+  if (!keepOrder) shuffle(pool);
   for (const w of pool) {
     if (out.length >= n) break;
     const k = srsWordKey(w);
@@ -6836,14 +6840,29 @@ function lvPickUnique(words, n) {
   }
   return out;
 }
+/* Les mots d'une étape : ceux du niveau travaillés le moins récemment, jamais
+   posés d'abord, le hasard à ancienneté égale. Une étape ratée puis retentée
+   pose donc d'autres mots, et les étapes font le tour du niveau. */
+function lvLastAsked(w) {
+  const p = progress[w.id];
+  const t = p && p.last_tested ? new Date(p.last_tested).getTime() : 0;
+  return Math.max(t || 0, lvAskedAt[w.id] || 0);
+}
+function lvPickStep(words, n) {
+  const pool = [...words];
+  shuffle(pool);
+  pool.sort((a, b) => lvLastAsked(a) - lvLastAsked(b));
+  const picked = lvPickUnique(pool, n, true);
+  shuffle(picked);
+  return picked;
+}
 function lvStart(type, level, step, lang = lvLang) {
   const info  = lvInfo(lang, level);
   const words = lvLevelWords(lang, level);
   if (!info.unlocked) { showToast(`Niveau ${level} verrouillé : réussis d'abord l'examen du niveau ${level - 1}.`); return; }
   let picked;
   if (type === 'step') {
-    picked = words.slice((step - 1) * LV.STEP, step * LV.STEP);
-    shuffle(picked);
+    picked = lvPickStep(words, LV.STEP);
   } else if (type === 'review') {
     const ids = new Set(info.missed);
     picked = lvPickUnique(words.filter(w => ids.has(w.id)), LV.EXAM);
@@ -6879,7 +6898,11 @@ function lvFinish(correct, total) {
   const node    = lvNode(s.lang, s.level, true);
   const nowIso  = new Date().toISOString();
   const missed  = new Set(node.missed || []);
-  sessionAnswers.forEach(a => { if (!a.word.id) return; if (a.correct) missed.delete(a.word.id); else missed.add(a.word.id); });
+  sessionAnswers.forEach(a => {
+    if (!a.word.id) return;
+    lvAskedAt[a.word.id] = Date.now();
+    if (a.correct) missed.delete(a.word.id); else missed.add(a.word.id);
+  });
   node.missed = [...missed];
   node.missed_at = nowIso;
   let firstPass = false;
@@ -6928,7 +6951,7 @@ function lvRenderResult() {
       else actions.push(btn(`Étape ${nextStep} →`, 'step', ` data-step="${nextStep}"`, true));
     } else {
       title = `Étape ${r.step} : ${score}`;
-      sub   = `Il faut 90 % pour la valider. Les mots ratés sont listés plus bas ; tu peux retenter tout de suite.`;
+      sub   = `Il faut 90 % pour la valider. Les mots ratés sont listés plus bas ; une nouvelle tentative pose d'autres mots du niveau.`;
       actions.push(btn(`Retenter l'étape ${r.step}`, 'step', ` data-step="${r.step}"`, true));
     }
     if (review && !r.passed) actions.push(review);

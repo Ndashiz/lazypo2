@@ -133,7 +133,7 @@ Caractéristiques clés : répétition espacée à étapes (réception puis prod
 2. **Vocabulaire utilisateur** (`is_system: false`) — ajout manuel EN/NL → FR, détection de doublon sur `(source_word, language_pair)`.
 3. **Séance du jour** (`srsComposeDaily()`, §5) — composée par le moteur : révisions par risque d'oubli, part réservée aux nouveaux mots, sangsues plafonnées, direction selon l'étape du mot.
 4. **Entraînement libre** (`buildQuizQueue()`) — les réglages à la main : paire de langue, système/user, « Needs practice », « Étudier plus tard », plage de numéros, direction forcée ou auto (= étape du mot), phrases à trous. Ordre des groupes : (flaggés si « En premier ») → dus (risque d'oubli ; les plus fragiles d'abord avec « Needs practice ») → nouveaux (tes ajouts récents d'abord, 15 par jour au plus) → vus non dus.
-5. **Niveaux** (`lvStart()`, §7ter) — le vocabulaire par tranches de 300 mots dans l'ordre d'ajout : étapes de 30 mots, examen de 50 mots tirés au hasard, 90 % pour passer au niveau suivant.
+5. **Niveaux** (`lvStart()`, §7ter) — le vocabulaire par tranches de 300 mots dans l'ordre d'ajout : étapes de 100 mots (ceux du niveau travaillés le moins récemment), examen de 50 mots tirés au hasard, 90 % pour passer au niveau suivant.
 6. **Verbes irréguliers mêlés à l'entraînement libre** (`buildFreeQueue()`, §7ter) — environ une question sur cinq est une ligne de verbe à remplir ; réglage « Inclure / Exclure ».
 
 > **Pas d'intégration IA/LLM.** Les questions viennent du vocabulaire pré-chargé (SQL) et des traductions saisies par l'utilisateur. Aucune génération ni correction par LLM.
@@ -428,9 +428,13 @@ l'ordre d'ajout — celui de `vocabNum`, la colonne # de l'onglet Vocabulary —
 langue source** (`lvWords(lang)` : rang du mot parmi ceux de sa langue ; le sélecteur de langue
 n'apparaît que s'il y en a deux). Le nom « Niveaux » évite la confusion avec *Challenge Back* (§6).
 
-- **Étapes** : un niveau = 10 étapes de 30 mots (`LV.STEP`), chacune posée en entier, mot →
-  traduction, à valider à **90 %** (`LV.PASS`). Elles se font dans n'importe quel ordre ; la
-  première non validée est mise en avant.
+- **Étapes** : un niveau = 3 étapes de 100 mots (`LV.STEP`), mot → traduction, à valider à
+  **90 %** (`LV.PASS`). Elles se font dans n'importe quel ordre ; la première non validée est
+  mise en avant. Une étape n'a **pas de mots attitrés** : `lvPickStep()` pose les mots du niveau
+  travaillés le moins récemment (`quiz_progress.last_tested`, ou `lvAskedAt` pour la page en
+  cours ; jamais posés d'abord, le hasard à ancienneté égale). Une étape ratée puis retentée pose
+  donc d'autres mots, et trois séries font le tour des 300 — avec des tranches fixes, on ne
+  travaillait que les mêmes mots tant que l'étape n'était pas validée.
 - **Examen** : ouvert quand toutes les étapes du niveau sont validées. 50 mots (`LV.EXAM`) tirés
   au hasard dans le niveau, à 90 % aussi. Réussi, il **débloque le niveau suivant** ; chaque
   tentative tire d'autres mots, et on peut retenter tout de suite.
@@ -1010,7 +1014,7 @@ Côté Worker : `frame-ancestors 'self' https://jarvis.ndashiz.be`, `X-Frame-Opt
 Commits notables (récent → ancien) :
 
 **Niveaux et verbes mêlés (décembre 2026)**
-- Mode 🪜 Niveaux : le vocabulaire par tranches de 300 mots, étapes de 30 mots et examen de 50 mots à 90 %, étoile en sens inverse, révision des ratés, +50 XP et pastille dans le fil Multi à chaque niveau réussi — table `quiz_levels` (`quiz_levels_schema.sql`), repli localStorage
+- Mode 🪜 Niveaux : le vocabulaire par tranches de 300 mots, étapes de 100 mots (tirées parmi les mots du niveau les moins récemment travaillés : une étape retentée pose d'autres mots) et examen de 50 mots à 90 %, étoile en sens inverse, révision des ratés, +50 XP et pastille dans le fil Multi à chaque niveau réussi — table `quiz_levels` (`quiz_levels_schema.sql`), repli localStorage
 - Entraînement libre : une question sur cinq est un verbe irrégulier (la ligne entière à remplir), réglage Inclure / Exclure
 
 **Onglet Verbes (décembre 2026)**
