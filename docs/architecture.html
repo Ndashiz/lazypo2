@@ -2448,6 +2448,22 @@ graph TB
 
     <p>Changements significatifs des dernières releases — pour le détail complet voir <code>git log</code> ou les PR mergées sur <code>main</code>.</p>
 
+    <h3>Décembre 2026 — 🪜 Quiz : niveaux, et verbes mêlés au vocabulaire</h3>
+    <ul style="padding-left: 24px; margin-bottom: 18px;">
+      <li><strong>Niveaux</strong> (troisième onglet du setup du quiz) : le vocabulaire par tranches de 300 mots dans
+          l'ordre d'ajout, une échelle par langue. Dix étapes de 30 mots à valider à 90 %, puis un examen de
+          50 mots tirés au hasard, à 90 % aussi, qui débloque le niveau suivant. Étoile pour l'examen en sens
+          inverse, bouton « réviser les ratés du niveau », carte des niveaux avec cadenas et meilleurs scores.</li>
+      <li>Un niveau réussi crédite <strong>50 XP</strong> tout de suite (<code>xpAwardLevelUp()</code>) et pose une pastille
+          « Niveau N réussi » dans le fil Multi (<code>quiz_sessions.lang = 'niveau-N-examen-up'</code>).</li>
+      <li><code>quiz_levels_schema.sql</code> (à la main) : table <code>quiz_levels</code> + RLS, une ligne par
+          utilisateur (<code>state</code> jsonb, fusionné à l'écriture). Sans elle, la progression reste dans le
+          navigateur (<code>lazypo_quiz_levels</code>).</li>
+      <li><strong>Entraînement libre</strong> : environ une question sur cinq est un verbe irrégulier — l'infinitif est
+          donné, on remplit traduction, O.V.T. sg./pl., V.T.T. et auxiliaire. Réglage « Inclure / Exclure »
+          (<code>lazypo_quiz_verbmix</code>), inclus par défaut.</li>
+    </ul>
+
     <h3>Décembre 2026 — 🔤 Quiz : taux de réussite des verbes</h3>
     <ul style="padding-left: 24px; margin-bottom: 18px;">
       <li>L'onglet Verbes reprend les logiques de la liste de vocabulaire : un <strong>taux de réussite</strong> par

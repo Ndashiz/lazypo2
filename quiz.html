@@ -1222,8 +1222,9 @@ body { padding-left: 64px; }
 /* Setup : séance du jour ou entraînement libre */
 .qz-setup-modes { display: flex; gap: 6px; padding: 4px; margin: -8px 0 24px; background: var(--surface2);
   border: 1px solid var(--border2); border-radius: 12px; }
-.qz-setup-mode { flex: 1; padding: 10px 12px; border: none; border-radius: 9px; background: transparent; color: var(--muted);
-  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+.qz-setup-mode { flex: 1; padding: 10px 8px; border: none; border-radius: 9px; background: transparent; color: var(--muted);
+  font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+.qz-setup-mode { flex: 1 1 auto; white-space: nowrap; }
 .qz-setup-mode.active { background: rgba(59,130,246,.15); color: var(--accent2); }
 .qz-setup-mode:hover:not(.active) { color: var(--text); }
 .daily-summary { margin: 4px 0 10px; padding: 14px 16px; border-radius: 12px; background: rgba(59,130,246,.06);
@@ -1231,6 +1232,74 @@ body { padding-left: 64px; }
 .daily-summary .dp-line b { color: var(--accent2); }
 .daily-summary .dp-meta { font-size: 12.5px; color: var(--muted); }
 .daily-summary .dp-reason { font-size: 12.5px; color: var(--text); opacity: .85; }
+/* Setup : niveaux (échelle par tranches de 300 mots) */
+.lv-head { margin: 4px 0 14px; padding: 14px 16px; border-radius: 12px; background: rgba(59,130,246,.06);
+  border: 1px solid rgba(96,165,250,.18); display: grid; gap: 6px; font-size: 14px; }
+.lv-head b { color: var(--accent2); }
+.lv-head .lv-meta { font-size: 12.5px; color: var(--muted); }
+.lv-map { display: grid; gap: 10px; }
+.lv-card { border: 1px solid var(--border2); border-radius: 12px; background: var(--surface2); overflow: hidden; }
+.lv-card.current { border-color: rgba(96,165,250,.55); }
+.lv-card.locked { opacity: .62; }
+.lv-card-head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 56px; background: transparent;
+  border: none; color: var(--text); font-family: 'DM Sans', sans-serif; text-align: left; cursor: pointer; }
+.lv-card-head:hover { background: rgba(255,255,255,.03); }
+.lv-badge { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 700; background: var(--surface); border: 1px solid var(--border2); }
+.lv-card.passed .lv-badge { background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.5); color: #86efac; }
+.lv-card.current .lv-badge { background: rgba(59,130,246,.16); border-color: rgba(96,165,250,.6); color: var(--accent2); }
+.lv-title { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 15px; font-weight: 600; }
+.lv-title small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.lv-state { flex: none; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.lv-card.passed .lv-state { color: #86efac; }
+.lv-card.current .lv-state { color: var(--accent2); }
+.lv-body { padding: 4px 14px 14px; display: grid; gap: 12px; }
+.lv-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.lv-step { display: grid; gap: 2px; padding: 9px 6px; min-height: 52px; border-radius: 10px; border: 1px solid var(--border2); background: var(--surface);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; }
+.lv-step small { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; color: var(--muted); }
+.lv-step:hover { border-color: rgba(96,165,250,.6); }
+.lv-step.passed { border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.08); }
+.lv-step.passed small { color: #86efac; }
+.lv-step.tried small { color: #fcd34d; }
+.lv-step.next { border-color: rgba(96,165,250,.8); box-shadow: 0 0 0 1px rgba(96,165,250,.35); }
+.lv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lv-actions button { min-height: 44px; }
+.lv-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.lv-empty { margin: 0; padding: 18px 4px; font-size: 14px; color: var(--muted); text-align: center; }
+.lv-result { margin-top: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border2); background: var(--surface2); display: grid; gap: 10px; text-align: left; }
+.lv-result.ok { border-color: rgba(34,197,94,.5); background: rgba(34,197,94,.08); }
+.lv-result.ko { border-color: rgba(245,158,11,.45); background: rgba(245,158,11,.07); }
+.lv-result-title { font-size: 16px; font-weight: 700; }
+.lv-result-sub { font-size: 13px; line-height: 1.5; color: var(--text); opacity: .85; }
+.feed-levelup { margin-top: 6px; display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgba(34,197,94,.12);
+  border: 1px solid rgba(34,197,94,.4); color: #86efac; font-size: 12px; font-weight: 600; }
+/* Question « verbe irrégulier » dans une série de vocabulaire */
+.qv-fields { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr .9fr; gap: 10px; margin-bottom: 12px; }
+.qv-field { display: grid; gap: 4px; min-width: 0; }
+.qv-field span { font-family: 'DM Mono', monospace; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.qv-input { width: 100%; box-sizing: border-box; padding: 12px; min-height: 46px; background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--r); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; }
+.qv-input.mono { font-family: 'DM Mono', monospace; }
+.qv-input:focus { outline: none; border-color: var(--accent); }
+.qv-input.ok  { border-color: rgba(34,197,94,.7); }
+.qv-input.bad { border-color: rgba(239,68,68,.7); }
+.qv-fb { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.qv-fb-cell { display: grid; gap: 2px; align-content: start; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+.qv-fb-cell .l { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; opacity: .7; }
+.qv-fb-cell .g.ok { color: #86efac; }
+.qv-fb-cell .g.bad { color: #fca5a5; text-decoration: line-through; }
+.qv-fb-cell .r { font-weight: 700; color: var(--text); }
+.qv-ex { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; color: var(--text); opacity: .9; }
+.qv-ex b { color: #86efac; }
+@media (max-width: 720px) {
+  .lv-steps { grid-template-columns: repeat(2, 1fr); }
+  .lv-state { white-space: normal; text-align: right; max-width: 96px; }
+  .qz-setup-mode { padding: 10px 6px; font-size: 13px; white-space: normal; }
+  .qv-fields { grid-template-columns: 1fr 1fr; }
+  .qv-field.wide { grid-column: 1 / -1; }
+  .qv-fb { grid-template-columns: 1fr 1fr; }
+}
 /* Onglet Progress : pilotage de l'apprentissage */
 .kpi-section { margin-bottom: 28px; }
 .kpi-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -2897,6 +2966,7 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
         <div class="qz-setup-modes" role="tablist" aria-label="Type de séance">
           <button class="qz-setup-mode active" data-setup-mode="daily" role="tab" aria-selected="true">📅 Séance du jour</button>
           <button class="qz-setup-mode" data-setup-mode="free" role="tab" aria-selected="false">🎛️ Entraînement libre</button>
+          <button class="qz-setup-mode" data-setup-mode="levels" role="tab" aria-selected="false">🪜 Niveaux</button>
         </div>
 
         <div id="daily-panel">
@@ -2935,6 +3005,16 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
             <button class="qz-pill"        data-cloze="mix">🧩 Mix (~1 question sur 3)</button>
           </div>
           <p class="qz-avail-note" style="margin-top:6px;">Complète le mot manquant dans sa phrase d'exemple — uniquement pour les mots qui en ont une.</p>
+        </div>
+
+        <!-- Verbes irréguliers mêlés au vocabulaire -->
+        <div class="qz-option-group">
+          <div class="qz-option-label">Verbes irréguliers</div>
+          <div class="qz-pill-group" id="verbmix-pills" role="group" aria-label="Verbes irréguliers dans la série">
+            <button class="qz-pill active" data-verbmix="on">🔤 Inclure (≈ 1 question sur 5)</button>
+            <button class="qz-pill"        data-verbmix="off">🚫 Exclure</button>
+          </div>
+          <p class="qz-avail-note" id="verbmix-note" style="margin-top:6px;"></p>
         </div>
 
         <!-- Filter -->
@@ -3000,6 +3080,14 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
         </div>
         </div><!-- /free-panel -->
 
+        <!-- Niveaux : le vocabulaire par tranches de 300 mots, 90 % pour passer au suivant -->
+        <div id="levels-panel" style="display:none;">
+          <div class="qz-pill-group" id="lv-lang-pills" role="group" aria-label="Langue des niveaux" style="margin-bottom:14px;" hidden></div>
+          <div class="lv-head" id="lv-head"></div>
+          <div class="lv-map" id="lv-map"></div>
+          <p class="qz-avail-note" style="margin-top:14px;">Un niveau = 300 mots, dans l'ordre où tu les as ajoutés. Chaque étape de 30 mots se valide à 90 % ; quand toutes le sont, l'examen (50 mots tirés au hasard, 90 %) débloque le niveau suivant. Une série arrêtée avant la fin ne compte pas.</p>
+        </div>
+
         <button class="btn-primary" id="btn-start-quiz" style="width:100%;padding:13px;font-size:15px;" disabled>
           Start Quiz
         </button>
@@ -3043,8 +3131,17 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
 
       <div class="qz-feedback" id="quiz-feedback"></div>
 
+      <!-- Question « verbe irrégulier » : la ligne entière à remplir (entraînement libre) -->
+      <div class="qv-fields" id="quiz-verb-fields" style="display:none;">
+        <label class="qv-field wide"><span>Traduction</span><input class="qv-input" type="text" data-qv="trad" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="qv-field"><span>O.V.T. sg.</span><input class="qv-input mono" type="text" data-qv="ovt" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="qv-field"><span>O.V.T. pl.</span><input class="qv-input mono" type="text" data-qv="ovt_pl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="qv-field"><span>V.T.T.</span><input class="qv-input mono" type="text" data-qv="vtt" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label class="qv-field"><span>Auxiliaire</span><select class="qv-input" data-qv="aux"><option value="">—</option><option value="hebben">hebben</option><option value="zijn">zijn</option></select></label>
+      </div>
+
       <div class="qz-answer-row">
-        <div class="qz-answer-field">
+        <div class="qz-answer-field" id="quiz-answer-field">
           <span class="qz-answer-flag" id="quiz-answer-flag" aria-hidden="true"></span>
           <input type="text" id="quiz-answer-input" class="qz-answer-input" placeholder="Your answer…" autocomplete="off" aria-label="Your answer">
         </div>
@@ -3162,6 +3259,8 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
         </div>
         <div class="qz-stopped-note" id="summary-stopped" style="display:none;"></div>
         <div class="qz-summary-notes" id="summary-notes"></div>
+        <!-- Séance « Niveaux » : étape ou examen validé ou non, et la suite -->
+        <div class="lv-result" id="level-result" style="display:none;"></div>
       </div>
 
       <!-- Statistiques clés après chaque quiz : temps et réussite (aujourd'hui /
@@ -3208,7 +3307,7 @@ ul.vg-res-ex { grid-column: 1 / -1; padding-top: 2px; }
         <div id="missed-list"></div>
       </div>
 
-      <div class="qz-summary-btns">
+      <div class="qz-summary-btns" id="summary-btns">
         <button class="btn-secondary" id="btn-back-vocab">Back to Vocabulary</button>
         <button class="btn-primary"   id="btn-try-again">Try Again</button>
       </div>
@@ -4111,10 +4210,12 @@ const QUIZ_TIMER_TOTAL = 30;
 let quizTimerDeadline = 0;
 let quizHiddenAt      = null;   // instant où la page a été masquée, sinon null
 
-function startQuizTimer() {
+let quizTimerTotal = QUIZ_TIMER_TOTAL;   // durée de la question en cours (plus longue pour une ligne de verbe)
+function startQuizTimer(total = QUIZ_TIMER_TOTAL) {
   clearQuizTimer();
-  quizTimerSecs     = QUIZ_TIMER_TOTAL;
-  quizTimerDeadline = Date.now() + QUIZ_TIMER_TOTAL * 1000;
+  quizTimerTotal    = total;
+  quizTimerSecs     = total;
+  quizTimerDeadline = Date.now() + total * 1000;
   quizHiddenAt      = document.hidden ? Date.now() : null;
   updateTimerUI(quizTimerSecs);
   // 250 ms : l'affichage se recale vite au retour d'arrière-plan sans coûter cher
@@ -4163,7 +4264,7 @@ function updateTimerUI(secs) {
   if (!val || !ring) return;
   val.textContent = secs;
   const circumference = 113; // 2π×18
-  const offset = circumference * (1 - secs / QUIZ_TIMER_TOTAL);
+  const offset = circumference * (1 - secs / quizTimerTotal);
   ring.style.strokeDashoffset = offset;
   // Color: green → yellow → red
   ring.style.stroke = secs > 15 ? 'var(--accent)' : secs > 8 ? '#f59e0b' : '#ef4444';
@@ -4193,6 +4294,8 @@ let reviewIndex = 0;
   renderProgress();
   updateAvailNote();
   updateImportBanner();
+  // Niveaux : la progression locale s'affiche tout de suite, la copie Supabase la complète
+  lvLoad().then(() => { if (setupMode === 'levels') lvRender(); });
   // Moteur v2 : réglages et journal des réponses, puis le régulateur du jour.
   // Pas bloquant : la page s'affiche tout de suite et se met à jour ensuite.
   answerLogPromise = Promise.all([loadSrsSettings(), loadAnswerLog()])
@@ -5795,9 +5898,12 @@ function attachEditListeners() {
 let selectedIds = new Set();
 
 let quizFilter  = 'all';
-let setupMode   = 'daily';  // 'daily' (séance du jour) | 'free' (entraînement libre)
+let setupMode   = 'daily';  // 'daily' (séance du jour) | 'free' (entraînement libre) | 'levels' (niveaux)
 let dailySize   = 20;
-try { if (localStorage.getItem('lazypo_quiz_setup_mode') === 'free') setupMode = 'free'; } catch (_) {}
+try {
+  const saved = localStorage.getItem('lazypo_quiz_setup_mode');
+  if (saved === 'free' || saved === 'levels') setupMode = saved;
+} catch (_) {}
 let flaggedFirst = false;  // mots flaggés en tête de file — uniquement si l'utilisateur le choisit
 let rangeFrom   = null;   // n° de début, null = pas de borne
 let rangeTo     = null;   // n° de fin,   null = pas de borne
@@ -5873,6 +5979,25 @@ document.querySelectorAll('#cloze-pills .qz-pill').forEach(btn => {
   });
 });
 
+/* Verbes irréguliers mêlés au vocabulaire (entraînement libre) — inclus par défaut */
+const VERB_MIX_KEY   = 'lazypo_quiz_verbmix';
+const VERB_MIX_EVERY = 5;       // une question sur cinq
+const VERB_TIMER     = 90;      // secondes pour une ligne de verbe (cinq cases)
+let verbMix = 'on';
+try { if (localStorage.getItem(VERB_MIX_KEY) === 'off') verbMix = 'off'; } catch (_) {}
+function syncVerbMixPills() {
+  document.querySelectorAll('#verbmix-pills .qz-pill').forEach(b => b.classList.toggle('active', b.dataset.verbmix === verbMix));
+}
+document.querySelectorAll('#verbmix-pills .qz-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    verbMix = btn.dataset.verbmix;
+    try { localStorage.setItem(VERB_MIX_KEY, verbMix); } catch (_) {}
+    syncVerbMixPills();
+    updateAvailNote();
+  });
+});
+syncVerbMixPills();
+
 /* Priorité des mots flaggés — désactivée par défaut */
 document.querySelectorAll('#flag-priority-pills .qz-pill').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -5910,8 +6035,11 @@ function applySetupMode() {
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
-  document.getElementById('daily-panel').style.display = setupMode === 'daily' ? 'block' : 'none';
-  document.getElementById('free-panel').style.display  = setupMode === 'free'  ? 'block' : 'none';
+  document.getElementById('daily-panel').style.display  = setupMode === 'daily'  ? 'block' : 'none';
+  document.getElementById('free-panel').style.display   = setupMode === 'free'   ? 'block' : 'none';
+  document.getElementById('levels-panel').style.display = setupMode === 'levels' ? 'block' : 'none';
+  // Les niveaux ont leurs propres boutons de départ (une étape, un examen)
+  document.getElementById('btn-start-quiz').style.display = setupMode === 'levels' ? 'none' : '';
 }
 document.querySelectorAll('.qz-setup-mode').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -6048,7 +6176,18 @@ function updateAvailNote() {
     banner.textContent   = msgs.join(' ');
   }
 
-  if (setupMode === 'daily') renderDailyPanel();
+  // Verbes mêlés au vocabulaire : dire ce que le réglage fait pour cette sélection
+  const vmNote = document.getElementById('verbmix-note');
+  if (vmNote) {
+    vmNote.textContent =
+        verbMix === 'off'       ? 'Série de vocabulaire seul.'
+      : quizFilter === 'EN→FR'  ? 'Sans effet avec le filtre EN→FR : les verbes sont néerlandais.'
+      : !vbPlayable().length    ? 'Aucun verbe dans ta liste (onglet 🔤 Verbes).'
+      : 'Environ une question sur cinq est un verbe, compris dans le nombre de questions : tu remplis traduction, O.V.T. sg. et pl., V.T.T. et auxiliaire. D\'abord les verbes à revoir aujourd\'hui, puis les plus faibles.';
+  }
+
+  if (setupMode === 'daily')  renderDailyPanel();
+  if (setupMode === 'levels') lvRender();
 }
 
 function filterVocabForQuiz(filter) {
@@ -6327,6 +6466,508 @@ function beginSession(kind, queue) {
   showQuestion();
 }
 
+/* ═══════════════════════════════════════════════════════════
+   VERBES MÊLÉS AU VOCABULAIRE (entraînement libre)
+   Une question sur cinq est un verbe irrégulier : l'infinitif est donné, on
+   remplit la ligne (traduction, O.V.T. sg. et pl., V.T.T., auxiliaire), corrigée
+   d'un coup. Elle compte pour une question, juste si toute la ligne est juste,
+   et s'enregistre comme une ligne du quiz grille (vbGridRecord).
+═══════════════════════════════════════════════════════════ */
+function verbMixApplies() {
+  return verbMix === 'on' && quizFilter !== 'EN→FR' && vbPlayable().length > 0;
+}
+/* D'abord les verbes à revoir aujourd'hui (par risque d'oubli), puis les plus
+   faibles, puis les jamais travaillés (🚩 d'abord, ordre de la liste ensuite). */
+function pickMixVerbs(n) {
+  const now   = Date.now();
+  const verbs = vbPlayable();
+  const due   = verbs.filter(v => vbIsDue(v.id, now))
+    .sort((a, b) => srsRisk(vbSrsState(b.id, now), now) - srsRisk(vbSrsState(a.id, now), now));
+  const rest  = verbs.filter(v => !due.includes(v));
+  const weak  = rest.filter(v => vbRate(v.id) !== null).sort((a, b) => vbRate(a.id) - vbRate(b.id));
+  const fresh = rest.filter(v => vbRate(v.id) === null)
+    .sort((a, b) => (vbFlagged.has(b.id) ? 1 : 0) - (vbFlagged.has(a.id) ? 1 : 0));
+  return due.concat(weak, fresh).slice(0, n);
+}
+function makeVerbItem(v) {
+  const answer = VG_FIELDS.map(f => v[f.key]).join(' · ');
+  return {
+    kind: 'verb', verb: v, direction: 'forward', question: v.infinitief, answer,
+    /* Faux « mot », sans id : la review et le résumé l'affichent comme un mot, rien n'est écrit dans le vocabulaire */
+    word: { id: null, isVerb: true, source_word: v.infinitief, target_translation: answer, language_pair: 'NL→FR' },
+  };
+}
+function buildFreeQueue() {
+  if (!verbMixApplies()) return buildQuizQueue(quizFilter, quizCount, quizMode);
+  const want  = quizCount === 'all' ? null : quizCount;
+  const asked = want === null ? Infinity : Math.floor(want / VERB_MIX_EVERY);
+  const words = buildQuizQueue(quizFilter, want === null ? 'all' : want - asked, quizMode);
+  if (!words.length) return words;
+  /* Jamais plus d'un verbe pour quatre mots, même si le vocabulaire disponible est court */
+  const verbs = pickMixVerbs(Math.min(asked, Math.max(1, Math.round(words.length / (VERB_MIX_EVERY - 1)))));
+  if (!verbs.length) return words;
+  /* Un verbe par tranche de mots, à une place au hasard de la tranche mais toujours après un mot */
+  const slots = verbs.map((_, i) => {
+    const lo = Math.round(i * words.length / verbs.length), hi = Math.round((i + 1) * words.length / verbs.length);
+    return lo + 1 + Math.floor(Math.random() * Math.max(1, hi - lo));
+  });
+  const out = [];
+  let vi = 0;
+  words.forEach((it, i) => {
+    out.push(it);
+    while (vi < verbs.length && slots[vi] <= i + 1) out.push(makeVerbItem(verbs[vi++]));
+  });
+  while (vi < verbs.length) out.push(makeVerbItem(verbs[vi++]));
+  return out;
+}
+
+function qvInputs() { return [...document.querySelectorAll('#quiz-verb-fields .qv-input')]; }
+/* Bascule la carte entre « un champ » (mot) et « cinq cases » (verbe) */
+function quizVerbMode(on) {
+  document.getElementById('quiz-verb-fields').style.display  = on ? '' : 'none';
+  document.getElementById('quiz-answer-field').style.display = on ? 'none' : '';
+}
+function showVerbQuestion(item) {
+  document.getElementById('quiz-mode-label').textContent = '🔤 Verbe irrégulier — remplis la ligne';
+  document.getElementById('quiz-lang-badge').innerHTML =
+    `<span class="qz-direction-badge dir-forward">🔤 ${flagHtml('NL')} NL <span style="opacity:.6;font-weight:400;">→</span> formes</span>`;
+  document.getElementById('quiz-example').textContent = '';
+  document.getElementById('quiz-tip-wrap').style.display = 'none';
+  const inputs = qvInputs();
+  if (item.result) {
+    clearQuizTimer();
+    inputs.forEach(el => {
+      const c = item.result.cells.find(x => x.key === el.dataset.qv);
+      el.value = c.given; el.disabled = true;
+      el.classList.toggle('ok', c.ok); el.classList.toggle('bad', !c.ok);
+    });
+    const fb = document.getElementById('quiz-feedback');
+    fb.className = item.result.feedbackClass;
+    fb.innerHTML = item.result.feedbackHtml;
+    document.getElementById('btn-check').style.display = 'none';
+    document.getElementById('btn-skip').style.display  = 'none';
+    document.getElementById('quiz-next-row').style.display = 'flex';
+    document.getElementById('btn-next').focus();
+    return;
+  }
+  inputs.forEach(el => { el.value = ''; el.disabled = false; el.classList.remove('ok', 'bad'); });
+  document.getElementById('quiz-feedback').className = 'qz-feedback';
+  document.getElementById('quiz-feedback').innerHTML = '';
+  document.getElementById('quiz-next-row').style.display = 'none';
+  document.getElementById('btn-check').style.display = 'inline-flex';
+  document.getElementById('btn-skip').style.display  = 'inline-flex';
+  inputs[0].focus();
+  qShownAt = performance.now();
+  startQuizTimer(VERB_TIMER);
+}
+/* given = { trad, ovt, … } ou null (« Skip », chrono écoulé) */
+function finishVerbItem(item, given, reason) {
+  clearQuizTimer();
+  const v = item.verb;
+  const cells = VG_FIELDS.map(f => {
+    const g = given ? (given[f.key] || '').trim() : '';
+    return { key: f.key, label: f.label, given: g, ok: vgCellOk(v, f.key, g), right: v[f.key] };
+  });
+  const right   = cells.filter(c => c.ok).length;
+  const perfect = right === cells.length;
+  const skipped = !given;
+  const head = perfect ? '✓ Ligne parfaite !'
+    : skipped ? (reason === 'timeout' ? '⏱ Time\'s up' : '⏭ Skipped')
+    : `✗ ${right} / ${cells.length} cases justes`;
+  const grid = cells.map(c => `<div class="qv-fb-cell"><span class="l">${c.label}</span>` +
+    (c.ok ? `<span class="g ok">${escHtml(c.given)}</span>`
+          : `<span class="g bad">${c.given ? escHtml(c.given) : '—'}</span><span class="r">${escHtml(c.right)}</span>`) + '</div>').join('');
+  const ex = ['ovt', 'vtt'].map(k => vgExSentence(v, k)).filter(Boolean)
+    .map(t => `<li lang="nl">${t.replace(/<strong[^>]*>/g, '<b>').replace(/<\/strong>/g, '</b>')}</li>`).join('');
+  const feedbackClass = 'qz-feedback ' + (perfect ? 'correct' : 'wrong');
+  const feedbackHtml  = `${head}<div class="qv-fb">${grid}</div>${ex ? `<ul class="qv-ex">${ex}</ul>` : ''}`;
+  const fb = document.getElementById('quiz-feedback');
+  fb.className = feedbackClass;
+  fb.innerHTML = feedbackHtml;
+  qvInputs().forEach(el => {
+    const c = cells.find(x => x.key === el.dataset.qv);
+    el.disabled = true;
+    el.classList.toggle('ok', c.ok); el.classList.toggle('bad', !c.ok);
+  });
+  document.getElementById('btn-check').style.display = 'none';
+  document.getElementById('btn-skip').style.display  = 'none';
+  document.getElementById('quiz-next-row').style.display = 'flex';
+  document.getElementById('btn-next').focus();
+  const givenText = skipped ? '' : cells.map(c => c.given || '—').join(' · ');
+  item.result = { correct: perfect, skipped, given: givenText, cells, grade: null, feedbackHtml, feedbackClass };
+  vbGridRecord(v.id, perfect);
+  sessionAnswers.push({ word: item.word, correct: perfect, skipped, givenAnswer: givenText,
+    direction: 'forward', question: item.question, answer: item.answer, grade: null, isNew: false, isVerb: true });
+}
+function checkVerbAnswer(item) {
+  const given = {};
+  qvInputs().forEach(el => { given[el.dataset.qv] = el.value; });
+  if (!Object.values(given).some(x => x.trim())) return;   // rien de rempli : rien à corriger
+  finishVerbItem(item, given);
+}
+document.getElementById('quiz-verb-fields').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault();
+  const item = quizQueue[quizIndex];
+  if (item && item.result) { advanceQuiz(); return; }
+  const all  = qvInputs();
+  const next = all[all.indexOf(e.target) + 1];
+  if (next) next.focus(); else checkAnswer();
+});
+
+/* ═══════════════════════════════════════════════════════════
+   NIVEAUX
+   Le vocabulaire en tranches de 300 mots, dans l'ordre d'ajout (celui de la
+   colonne #), une échelle par langue. Un niveau = 10 étapes de 30 mots à
+   valider à 90 %, puis un examen de 50 mots tirés au hasard, à 90 % aussi, qui
+   débloque le niveau suivant. L'étoile : le même examen en sens inverse.
+   Progression : localStorage + table quiz_levels (quiz_levels_schema.sql) ;
+   sans la table, elle reste dans ce navigateur.
+═══════════════════════════════════════════════════════════ */
+const LV = { SIZE: 300, STEP: 30, EXAM: 50, PASS: 0.9 };
+const LV_KEY = 'lazypo_quiz_levels';
+const LV_LANG_NAME = { NL: 'Néerlandais', EN: 'Anglais', FR: 'Français' };
+let lvState        = {};      // { NL: { levels: { '1': { steps: { '1': {best, tries, passed_at} }, exam, star, missed, missed_at } } } }
+let lvTableMissing = false;   // table absente : ce navigateur seulement
+let lvLang         = null;
+let lvOpen         = null;    // niveau déplié dans la carte
+let lvSession      = null;    // séance en cours : { lang, level, type: 'step'|'exam'|'star'|'review', step }
+let lvLast         = null;    // issue de la dernière séance, pour l'écran de résultats
+
+function lvPct(x) { return Math.round((x || 0) * 100) + ' %'; }
+function lvLangs() {
+  const n = {};
+  vocab.forEach(w => { const l = langPair(w)[0]; n[l] = (n[l] || 0) + 1; });
+  return Object.keys(n).sort((a, b) => n[b] - n[a]);
+}
+function lvWords(lang) {
+  return vocab.filter(w => langPair(w)[0] === lang).sort((a, b) => (vocabNum[a.id] || 0) - (vocabNum[b.id] || 0));
+}
+function lvLevelCount(lang) { return Math.ceil(lvWords(lang).length / LV.SIZE); }
+function lvLevelWords(lang, n) { return lvWords(lang).slice((n - 1) * LV.SIZE, n * LV.SIZE); }
+function lvNode(lang, n, create) {
+  if (!lvState[lang]) { if (!create) return null; lvState[lang] = { levels: {} }; }
+  const levels = lvState[lang].levels || (lvState[lang].levels = {});
+  if (!levels[n]) { if (!create) return null; levels[n] = { steps: {} }; }
+  if (!levels[n].steps) levels[n].steps = {};
+  return levels[n];
+}
+function lvInfo(lang, n) {
+  const words  = lvLevelWords(lang, n);
+  const node   = lvNode(lang, n) || { steps: {} };
+  const nSteps = Math.ceil(words.length / LV.STEP);
+  const steps  = [];
+  for (let s = 1; s <= nSteps; s++) {
+    const rec = node.steps[s] || {};
+    steps.push({ s, count: Math.min(LV.STEP, words.length - (s - 1) * LV.STEP),
+                 best: rec.tries ? (rec.best || 0) : null, passed: !!rec.passed_at });
+  }
+  const prev = n > 1 ? lvNode(lang, n - 1) : null;
+  const ids  = new Set(words.map(w => w.id));
+  const stepsPassed = steps.filter(x => x.passed).length;
+  return {
+    n, count: words.length, from: (n - 1) * LV.SIZE + 1, to: (n - 1) * LV.SIZE + words.length,
+    steps, stepsPassed, stepsAll: nSteps > 0 && stepsPassed === nSteps,
+    exam: node.exam || {}, star: node.star || {},
+    passed: !!(node.exam && node.exam.passed_at), starred: !!(node.star && node.star.passed_at),
+    unlocked: n === 1 || !!(prev && prev.exam && prev.exam.passed_at),
+    missed: (node.missed || []).filter(id => ids.has(id)),
+    full: words.length === LV.SIZE,
+  };
+}
+
+/* ── Sauvegarde : fusion plutôt qu'écrasement, deux appareils ne se marchent pas dessus ── */
+function lvMergeRec(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const out = { best: Math.max(a.best || 0, b.best || 0), tries: Math.max(a.tries || 0, b.tries || 0) };
+  const passed = [a.passed_at, b.passed_at].filter(Boolean).sort()[0];
+  if (passed) out.passed_at = passed;
+  return out;
+}
+function lvMerge(a, b) {
+  const out = {};
+  for (const lang of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) {
+    const la = (a && a[lang] && a[lang].levels) || {}, lb = (b && b[lang] && b[lang].levels) || {};
+    const levels = {};
+    for (const n of new Set([...Object.keys(la), ...Object.keys(lb)])) {
+      const x = la[n] || {}, y = lb[n] || {};
+      const node = { steps: {} };
+      for (const st of new Set([...Object.keys(x.steps || {}), ...Object.keys(y.steps || {})])) {
+        node.steps[st] = lvMergeRec((x.steps || {})[st], (y.steps || {})[st]);
+      }
+      ['exam', 'star'].forEach(k => { const r = lvMergeRec(x[k], y[k]); if (r) node[k] = r; });
+      const newer = (x.missed_at || '') >= (y.missed_at || '') ? x : y;   // les ratés : la liste la plus récente
+      if (newer.missed) { node.missed = newer.missed; node.missed_at = newer.missed_at; }
+      levels[n] = node;
+    }
+    out[lang] = { levels };
+  }
+  return out;
+}
+function lvLocalRead() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LV_KEY) || 'null');
+    if (raw && raw.state && (!raw.uid || !currentUser || raw.uid === currentUser.id)) return raw.state;
+  } catch (_) {}
+  return {};
+}
+function lvLocalWrite() {
+  try { localStorage.setItem(LV_KEY, JSON.stringify({ uid: currentUser ? currentUser.id : null, state: lvState })); } catch (_) {}
+}
+async function lvRemoteRead() {
+  if (lvTableMissing || !currentUser || !window.sb) return null;
+  try {
+    const { data, error } = await window.sb.from('quiz_levels').select('state').eq('user_id', currentUser.id).maybeSingle();
+    if (error) { lvTableMissing = true; return null; }
+    return (data && data.state) || {};
+  } catch (_) { lvTableMissing = true; return null; }
+}
+async function lvLoad() {
+  lvState = lvMerge(lvLocalRead(), lvState);
+  const remote = await lvRemoteRead();
+  if (remote === null) return;
+  lvState = lvMerge(remote, lvState);
+  lvLocalWrite();
+  if (JSON.stringify(lvState) !== JSON.stringify(remote)) lvSave();
+}
+async function lvSave() {
+  lvLocalWrite();
+  const remote = await lvRemoteRead();          // relu juste avant d'écrire : une étape validée ailleurs n'est pas perdue
+  if (remote === null) return;
+  lvState = lvMerge(remote, lvState);
+  lvLocalWrite();
+  try {
+    const { error } = await window.sb.from('quiz_levels').upsert(
+      { user_id: currentUser.id, state: lvState, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    if (error) lvTableMissing = true;
+  } catch (_) { lvTableMissing = true; }
+}
+
+/* ── Carte des niveaux ── */
+function lvCardHtml(i, lang, isCurrent) {
+  const open  = lvOpen === i.n;
+  const cls   = !i.unlocked ? 'locked' : i.passed ? 'passed' : isCurrent ? 'current' : '';
+  const state = !i.unlocked ? '🔒 Verrouillé'
+    : i.passed ? `✅ Réussi · ${lvPct(i.exam.best)}${i.starred ? ' ⭐' : ''}`
+    : `Étapes ${i.stepsPassed}/${i.steps.length}`;
+  let body = '';
+  if (open && !i.unlocked) {
+    body = `<p class="lv-note">Réussis l'examen du niveau ${i.n - 1} à 90 % pour débloquer celui-ci.</p>`;
+  } else if (open) {
+    const nextStep = (i.steps.find(x => !x.passed) || {}).s;
+    const steps = i.steps.map(x => {
+      const c   = x.passed ? ' passed' : x.best !== null ? ' tried' : '';
+      const sub = x.passed ? `✓ ${lvPct(x.best)}` : x.best !== null ? lvPct(x.best) : `${x.count} mots`;
+      return `<button type="button" class="lv-step${c}${x.s === nextStep ? ' next' : ''}" data-lv-act="step" data-level="${i.n}" data-step="${x.s}"
+        title="${x.passed ? 'Étape validée — la refaire ne l\'annule pas' : 'Il faut 90 % pour valider l\'étape'}">Étape ${x.s}<small>${sub}</small></button>`;
+    }).join('');
+    const examSize = Math.min(LV.EXAM, i.count);
+    const target   = (LV_LANG_NAME[lang] || lang).toLowerCase();
+    const actions  = [];
+    actions.push(`<button type="button" class="${i.stepsAll && !i.passed ? 'btn-primary' : 'btn-secondary'}" data-lv-act="exam" data-level="${i.n}"${i.stepsAll ? '' : ' disabled'}>${i.passed ? 'Repasser l\'examen' : 'Passer l\'examen'} · ${examSize} mots</button>`);
+    if (i.passed) actions.push(`<button type="button" class="btn-secondary" data-lv-act="star" data-level="${i.n}">${i.starred ? '⭐ Étoile obtenue — la refaire' : `⭐ Tenter l'étoile · français → ${target}`}</button>`);
+    if (i.missed.length) actions.push(`<button type="button" class="btn-secondary" data-lv-act="review" data-level="${i.n}">Réviser ${i.missed.length > 1 ? `les ${i.missed.length} ratés` : 'le mot raté'}</button>`);
+    const notes = [];
+    if (!i.stepsAll) notes.push(`L'examen s'ouvre quand ${i.steps.length > 1 ? `les ${i.steps.length} étapes sont validées` : 'l\'étape est validée'} à 90 %.`);
+    else if (!i.passed && i.exam.tries) notes.push(`Meilleur examen : ${lvPct(i.exam.best)} — il faut 90 %. Chaque tentative tire d'autres mots.`);
+    if (!i.full) notes.push(`Niveau incomplet : ${i.count} mots sur ${LV.SIZE}. Il se complète à mesure que tu ajoutes des mots.`);
+    body = `<div class="lv-steps">${steps}</div><div class="lv-actions">${actions.join('')}</div>` +
+           notes.map(t => `<p class="lv-note">${t}</p>`).join('');
+  }
+  return `<div class="lv-card ${cls}">
+    <button type="button" class="lv-card-head" data-lv-toggle="${i.n}" aria-expanded="${open}">
+      <span class="lv-badge">${i.n}</span>
+      <span class="lv-title">Niveau ${i.n}<small>mots ${i.from} à ${i.to}</small></span>
+      <span class="lv-state">${state}</span>
+    </button>
+    ${body ? `<div class="lv-body">${body}</div>` : ''}
+  </div>`;
+}
+function lvRender() {
+  const map = document.getElementById('lv-map');
+  if (!map) return;
+  const head  = document.getElementById('lv-head');
+  const pills = document.getElementById('lv-lang-pills');
+  const langs = lvLangs();
+  if (!langs.length) {
+    pills.hidden = true;
+    head.style.display = 'none';
+    map.innerHTML = '<p class="lv-empty">Aucun mot dans ton vocabulaire pour l\'instant : les niveaux se construisent dessus.</p>';
+    return;
+  }
+  if (!langs.includes(lvLang)) { lvLang = langs[0]; lvOpen = null; }
+  pills.hidden = langs.length < 2;
+  pills.innerHTML = langs.map(l => `<button type="button" class="qz-pill${l === lvLang ? ' active' : ''}" data-lv-lang="${l}" aria-pressed="${l === lvLang}">${flagHtml(l)} ${LV_LANG_NAME[l] || l}</button>`).join('');
+  const count = lvLevelCount(lvLang);
+  const infos = [];
+  for (let n = 1; n <= count; n++) infos.push(lvInfo(lvLang, n));
+  const cur  = infos.find(i => i.unlocked && !i.passed) || null;
+  const done = infos.filter(i => i.passed).length;
+  if (lvOpen === null) lvOpen = (cur || infos[infos.length - 1]).n;
+  const total = lvWords(lvLang).length;
+  head.style.display = '';
+  head.innerHTML =
+    `<div><b>${LV_LANG_NAME[lvLang] || lvLang}</b> — ${total} mot${total > 1 ? 's' : ''}, ${count} niveau${count > 1 ? 'x' : ''}</div>` +
+    `<div class="lv-meta">${done} niveau${done > 1 ? 'x' : ''} réussi${done > 1 ? 's' : ''} · ${cur ? `niveau ${cur.n} en cours, étapes ${cur.stepsPassed}/${cur.steps.length}` : 'tous les niveaux sont réussis'}</div>` +
+    (lvTableMissing && currentUser ? '<div class="lv-meta">Progression enregistrée dans ce navigateur seulement (table quiz_levels absente).</div>' : '');
+  map.innerHTML = infos.map(i => lvCardHtml(i, lvLang, cur && cur.n === i.n)).join('');
+}
+document.getElementById('levels-panel').addEventListener('click', e => {
+  const lang = e.target.closest('[data-lv-lang]');
+  if (lang) { lvLang = lang.dataset.lvLang; lvOpen = null; lvRender(); return; }
+  const tog = e.target.closest('[data-lv-toggle]');
+  if (tog) { const n = +tog.dataset.lvToggle; lvOpen = lvOpen === n ? 0 : n; lvRender(); return; }
+  const act = e.target.closest('[data-lv-act]');
+  if (act && !act.disabled) lvStart(act.dataset.lvAct, +act.dataset.level, +act.dataset.step || null);
+});
+
+/* ── Séance d'un niveau ── */
+function lvPickUnique(words, n) {
+  const seen = new Set(), out = [];
+  const pool = [...words];
+  shuffle(pool);
+  for (const w of pool) {
+    if (out.length >= n) break;
+    const k = srsWordKey(w);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(w);
+  }
+  return out;
+}
+function lvStart(type, level, step, lang = lvLang) {
+  const info  = lvInfo(lang, level);
+  const words = lvLevelWords(lang, level);
+  if (!info.unlocked) { showToast(`Niveau ${level} verrouillé : réussis d'abord l'examen du niveau ${level - 1}.`); return; }
+  let picked;
+  if (type === 'step') {
+    picked = words.slice((step - 1) * LV.STEP, step * LV.STEP);
+    shuffle(picked);
+  } else if (type === 'review') {
+    const ids = new Set(info.missed);
+    picked = lvPickUnique(words.filter(w => ids.has(w.id)), LV.EXAM);
+  } else {
+    if (!info.stepsAll) { showToast('L\'examen s\'ouvre quand toutes les étapes du niveau sont validées.'); return; }
+    if (type === 'star' && !info.passed) { showToast('L\'étoile se tente une fois l\'examen réussi.'); return; }
+    picked = lvPickUnique(words, LV.EXAM);
+  }
+  if (!picked.length) { showToast('Rien à poser pour cette série.'); return; }
+  lvLang = lang;
+  lvSession = { lang, level, type, step: type === 'step' ? step : null };
+  lvLast = null;
+  const dir = type === 'star' ? 'reverse' : 'forward';
+  beginSession('level', picked.map(w => {
+    const p = progress[w.id];
+    return makeQuizItem(w, dir, { isNewWord: !p || !p.attempts });
+  }));
+}
+function lvSessionLabel(item) {
+  const s = lvSession;
+  if (!s) return '';
+  const what = s.type === 'step' ? `Étape ${s.step}` : s.type === 'exam' ? 'Examen' : s.type === 'star' ? 'Étoile' : 'Révision des ratés';
+  return `${s.type === 'star' ? '⭐' : '🪜'} Niveau ${s.level} · ${what} — ${item.direction === 'forward' ? 'traduis' : 'retrouve le mot'}`;
+}
+/* Fin de séance : valide (ou non) l'étape ou l'examen, tient la liste des ratés
+   du niveau, et dit au fil Multi ce qui vient de se passer. */
+function lvFinish(correct, total) {
+  const s = lvSession;
+  if (!s) return null;
+  const stopped = !!(sessionStopInfo && sessionStopInfo.answered < sessionStopInfo.planned);
+  const pct     = total ? correct / total : 0;
+  const passed  = !stopped && pct >= LV.PASS;
+  const node    = lvNode(s.lang, s.level, true);
+  const nowIso  = new Date().toISOString();
+  const missed  = new Set(node.missed || []);
+  sessionAnswers.forEach(a => { if (!a.word.id) return; if (a.correct) missed.delete(a.word.id); else missed.add(a.word.id); });
+  node.missed = [...missed];
+  node.missed_at = nowIso;
+  let firstPass = false;
+  if (s.type !== 'review' && !stopped) {
+    const rec = s.type === 'step' ? (node.steps[s.step] || (node.steps[s.step] = {})) : (node[s.type] || (node[s.type] = {}));
+    rec.tries = (rec.tries || 0) + 1;
+    rec.best  = Math.max(rec.best || 0, pct);
+    if (passed && !rec.passed_at) { rec.passed_at = nowIso; firstPass = true; }
+  }
+  const levelUp = firstPass && s.type === 'exam';
+  lvLast = { ...s, correct, total, pct, passed, stopped, firstPass, levelUp, hasNext: s.level < lvLevelCount(s.lang) };
+  lvSave();
+  if (levelUp) xpLevelUpPromise = xpAwardLevelUp();
+  const what = s.type === 'step' ? `etape-${s.step}` : s.type === 'exam' ? 'examen' : s.type === 'star' ? 'etoile' : 'revision';
+  return { feedLang: `niveau-${s.level}-${what}${levelUp ? '-up' : ''}`, direction: s.type === 'star' ? 'reverse' : 'forward' };
+}
+/* Écran de résultats : l'issue de la séance et le pas suivant */
+function lvRenderResult() {
+  const box  = document.getElementById('level-result');
+  const btns = document.getElementById('summary-btns');
+  const r    = sessionKind === 'level' ? lvLast : null;
+  box.style.display  = r ? '' : 'none';
+  btns.style.display = r ? 'none' : '';
+  if (!r) return;
+  const info = lvInfo(r.lang, r.level);
+  const btn  = (label, act, extra = '', primary = false) =>
+    `<button type="button" class="${primary ? 'btn-primary' : 'btn-secondary'}" data-lv-act="${act}" data-level="${r.level}"${extra}>${label}</button>`;
+  const nextStep = (info.steps.find(x => !x.passed) || {}).s;
+  const review   = info.missed.length ? btn(`Réviser ${info.missed.length > 1 ? `les ${info.missed.length} ratés` : 'le mot raté'}`, 'review') : '';
+  const score    = `${r.correct} / ${r.total} — ${lvPct(r.pct)}`;
+  let cls = '', title, sub, actions = [];
+  if (r.stopped) {
+    title = '⏹ Série arrêtée avant la fin';
+    sub   = 'Elle ne compte pas pour le niveau : une étape ou un examen se valide sur la série entière.';
+    actions.push(btn(r.type === 'step' ? `Reprendre l'étape ${r.step}` : 'Recommencer', r.type, r.type === 'step' ? ` data-step="${r.step}"` : '', true));
+  } else if (r.type === 'review') {
+    title = `Révision des ratés du niveau ${r.level} — ${score}`;
+    sub   = info.missed.length ? `${info.missed.length} mot${info.missed.length > 1 ? 's restent' : ' reste'} à retravailler.` : 'Plus aucun mot raté dans ce niveau.';
+    if (info.missed.length) actions.push(review.replace('btn-secondary', 'btn-primary'));
+  } else if (r.type === 'step') {
+    cls = r.passed ? 'ok' : 'ko';
+    if (r.passed) {
+      title = `✅ Étape ${r.step} validée — ${score}`;
+      sub   = info.stepsAll ? 'Toutes les étapes du niveau sont validées : l\'examen est ouvert.' : `Étapes validées : ${info.stepsPassed} sur ${info.steps.length}.`;
+      if (info.stepsAll) { if (!info.passed) actions.push(btn(`Passer l'examen du niveau ${r.level}`, 'exam', '', true)); }
+      else actions.push(btn(`Étape ${nextStep} →`, 'step', ` data-step="${nextStep}"`, true));
+    } else {
+      title = `Étape ${r.step} : ${score}`;
+      sub   = `Il faut 90 % pour la valider. Les mots ratés sont listés plus bas ; tu peux retenter tout de suite.`;
+      actions.push(btn(`Retenter l'étape ${r.step}`, 'step', ` data-step="${r.step}"`, true));
+    }
+    if (review && !r.passed) actions.push(review);
+  } else if (r.type === 'exam') {
+    cls = r.passed ? 'ok' : 'ko';
+    if (r.passed) {
+      title = `${r.levelUp ? '🎉' : '✅'} Niveau ${r.level} réussi — ${score}`;
+      sub   = (r.levelUp ? `+${XP_RULES.LEVEL_UP} XP. ` : '') +
+              (r.hasNext ? `Le niveau ${r.level + 1} est ${r.levelUp ? 'débloqué' : 'ouvert'}.` : 'C\'était le dernier niveau : ajoute des mots pour en ouvrir un nouveau.');
+      if (r.hasNext) actions.push(`<button type="button" class="btn-primary" data-lv-act="step" data-level="${r.level + 1}" data-step="1">Commencer le niveau ${r.level + 1}</button>`);
+      if (!info.starred) actions.push(btn('⭐ Tenter l\'étoile', 'star', '', !r.hasNext));
+    } else {
+      title = `Examen du niveau ${r.level} : ${score}`;
+      sub   = 'Il faut 90 % pour débloquer le niveau suivant. Une nouvelle tentative tire d\'autres mots.';
+      actions.push(btn('Retenter l\'examen', 'exam', '', true));
+      if (review) actions.push(review);
+    }
+  } else {
+    cls = r.passed ? 'ok' : 'ko';
+    title = r.passed ? `⭐ Étoile du niveau ${r.level} — ${score}` : `Étoile du niveau ${r.level} : ${score}`;
+    sub   = r.passed ? 'Le niveau tient dans les deux sens.' : 'Il faut 90 % en production pour l\'étoile. Elle ne bloque rien : le niveau reste réussi.';
+    if (!r.passed) actions.push(btn('Retenter l\'étoile', 'star', '', true));
+    if (r.hasNext && r.passed) actions.push(`<button type="button" class="btn-primary" data-lv-act="step" data-level="${r.level + 1}" data-step="1">Aller au niveau ${r.level + 1}</button>`);
+  }
+  actions.push('<button type="button" class="btn-secondary" data-lv-act="map">Carte des niveaux</button>');
+  box.className = 'lv-result' + (cls ? ' ' + cls : '');
+  box.innerHTML = `<div class="lv-result-title">${title}</div><div class="lv-result-sub">${sub}</div><div class="lv-actions">${actions.join('')}</div>`;
+}
+document.getElementById('level-result').addEventListener('click', e => {
+  const act = e.target.closest('[data-lv-act]');
+  if (!act || !lvLast) return;
+  const lang = lvLast.lang;
+  ['quiz-summary', 'quiz-review'].forEach(id => { document.getElementById(id).style.display = 'none'; });
+  document.getElementById('quiz-setup').style.display = 'block';
+  if (act.dataset.lvAct === 'map') { lvOpen = lvLast.level; updateAvailNote(); return; }
+  updateAvailNote();
+  lvStart(act.dataset.lvAct, +act.dataset.level, +act.dataset.step || null, lang);
+});
+
 /* ── Séance du jour ── */
 
 /* Dernière série nettement ratée ou trop facile : la suivante s'ajuste */
@@ -6357,7 +6998,7 @@ function startDailySession() {
 
 document.getElementById('btn-start-quiz').addEventListener('click', () => {
   if (setupMode === 'daily') startDailySession();
-  else beginSession('free', buildQuizQueue(quizFilter, quizCount, quizMode));
+  else if (setupMode === 'free') beginSession('free', buildFreeQueue());
 });
 
 /* ── Temps avant la première frappe : mesure le rappel, pas la vitesse de frappe ── */
@@ -6387,7 +7028,8 @@ function showQuestion() {
   const modeLabel  = document.getElementById('quiz-mode-label');
 
   modeLabel.textContent =
-      item.isNewWord ? '🆕 Nouveau mot — tente ta chance, la fiche suit'
+      sessionKind === 'level' ? lvSessionLabel(item)
+    : item.isNewWord ? '🆕 Nouveau mot — tente ta chance, la fiche suit'
     : dir === 'cloze' ? '🧩 Phrase à trou — complète le mot manquant'
     : sessionKind === 'daily' ? (dir === 'forward' ? 'Réception — traduis' : 'Production — retrouve le mot')
     : quizMode === 'auto' ? '🔀 Mixed mode' : (dir === 'forward' ? 'Word → Translation' : 'Translation → Word');
@@ -6448,6 +7090,10 @@ function showQuestion() {
   } else if (streakBadge) {
     streakBadge.style.display = 'none';
   }
+
+  // Verbe irrégulier mêlé à la série : cinq cases au lieu d'un champ
+  quizVerbMode(item.kind === 'verb');
+  if (item.kind === 'verb') { showVerbQuestion(item); return; }
 
   // Question déjà répondue (retour avec « Précédent ») : lecture seule
   if (item.result) { renderAnsweredState(item); return; }
@@ -6601,6 +7247,7 @@ function articleIssueFor(item, given, alt) {
 function checkAnswer() {
   const item  = quizQueue[quizIndex];
   if (!item || item.result) return;
+  if (item.kind === 'verb') { checkVerbAnswer(item); return; }
   const input = document.getElementById('quiz-answer-input');
   const given = input.value.trim();
   if (!given) return;
@@ -6635,6 +7282,7 @@ function checkAnswer() {
 
 /* « Skip » ou chrono écoulé : la réponse et la fiche s'affichent, comme une erreur */
 function revealUnanswered(item, reason) {
+  if (item.kind === 'verb') { finishVerbItem(item, null, reason); return; }
   finishItem(item, {
     correct: false, skipped: true, reason, given: '', alternatives: [],
     latency: null, totalMs: Math.round(performance.now() - qShownAt),
@@ -6988,12 +7636,14 @@ function endSession() {
   const durationSec = sessionElapsedSec();
   const total   = sessionAnswers.length;
   const correct = sessionAnswers.filter(a => a.correct).length;
-  const sessionWordIds = sessionAnswers.map(a => a.word.id);
+  const sessionWordIds = sessionAnswers.filter(a => !a.isVerb).map(a => a.word.id);   // les verbes mêlés n'ont pas de fiche de vocabulaire
   saveQuizSession(total, correct, durationSec, sessionKind);
   lastSessionStats = { durationSec, correct, total };
+  // Niveaux : l'étape ou l'examen se valide ici, avant le post (le fil dit « niveau réussi »)
+  const lv = sessionKind === 'level' ? lvFinish(correct, total) : null;
   lastPostPromise = postMultiSession(correct, total, durationSec, 'vocab',
-    sessionKind === 'daily' ? 'daily' : (quizFilter || 'all'),
-    sessionKind === 'daily' ? 'auto'  : (quizMode || 'auto'), sessionWordIds);
+    lv ? lv.feedLang  : sessionKind === 'daily' ? 'daily' : (quizFilter || 'all'),
+    lv ? lv.direction : sessionKind === 'daily' ? 'auto'  : (quizMode || 'auto'), sessionWordIds);
 
   // Review : les erreurs — « Skip » et chrono écoulé compris —, plus les mots
   // flaggés pendant le test (même répondus juste), dans l'ordre de la session.
@@ -7440,7 +8090,10 @@ function showSummary() {
   const notes = [];
   const nNew  = sessionAnswers.filter(a => a.isNew).length;
   if (nNew) notes.push(`🆕 ${nNew} new word${nNew > 1 ? 's' : ''} discovered`);
+  const nVerbs = sessionAnswers.filter(a => a.isVerb).length;
+  if (nVerbs) notes.push(`🔤 ${nVerbs} verbe${nVerbs > 1 ? 's' : ''} irrégulier${nVerbs > 1 ? 's' : ''} dans la série`);
   document.getElementById('summary-notes').innerHTML = notes.map(escHtml).join('<br>');
+  lvRenderResult();
   renderKeyStats();   // temps et réussite viennent de la base : rendu asynchrone
 
   // Série arrêtée avant la fin : le dire, sinon « 30 / 37 » laisse croire à une
@@ -9853,6 +10506,7 @@ const XP_RULES = {
   BACKLOG_CLEARED:         20,   // plus aucune révision due
   DIVERSITY_MODES:         10,
   SOCIAL_FIRST_COMMENT:     5,
+  LEVEL_UP:                50,   // examen d'un niveau réussi pour la première fois (onglet Quiz → Niveaux)
 };
 
 let userXpState       = null;
@@ -9908,11 +10562,34 @@ function xpComputeStreak(state, today, wasActive) {
   return { days, lastActive: today };
 }
 
+/* ── Niveau réussi : crédité tout de suite, une fois (l'état des niveaux sert d'anti double crédit) ── */
+let xpLevelUpPromise = null;
+async function xpAwardLevelUp() {
+  if (!currentUser || !window.sb) return;
+  try {
+    await xpLoad();
+    if (!userXpState) return;
+    const bonus = XP_RULES.LEVEL_UP;
+    const today = _today();
+    const total = (userXpState.total_xp || 0) + bonus;
+    await window.sb.from('user_xp').update({ total_xp: total, updated_at: new Date().toISOString() }).eq('user_id', currentUser.id);
+    userXpState = { ...userXpState, total_xp: total };
+    const { data: row } = await window.sb.from('xp_daily_log').select('xp_earned, breakdown')
+      .eq('user_id', currentUser.id).eq('date', today).maybeSingle();
+    const breakdown = { ...((row && row.breakdown) || {}) };
+    breakdown.level_up = (breakdown.level_up || 0) + bonus;
+    await window.sb.from('xp_daily_log').upsert({
+      user_id: currentUser.id, date: today, xp_earned: ((row && row.xp_earned) || 0) + bonus, breakdown,
+    }, { onConflict: 'user_id,date' });
+  } catch (e) { console.warn('[XP] niveau réussi', e); }
+}
+
 /* ── Main reconciliation ── */
 async function runXpReconciliation() {
   if (!currentUser || !window.sb || xpReconciling) return;
   xpReconciling = true;
   try {
+    if (xpLevelUpPromise) await xpLevelUpPromise;   // un bonus de niveau en vol : le total doit l'inclure
     const today = _today();
     await xpLoad();
     if (!userXpState) { xpReconciling = false; return; }
@@ -10034,8 +10711,13 @@ async function runXpReconciliation() {
     }, { onConflict: 'user_id' });
 
     if (xp > 0) {
+      // Un bonus de niveau déjà inscrit aujourd'hui reste dans la ligne du jour
+      const { data: prevLog } = await window.sb.from('xp_daily_log').select('breakdown')
+        .eq('user_id', currentUser.id).eq('date', today).maybeSingle();
+      const keptLevelUp = (prevLog && prevLog.breakdown && prevLog.breakdown.level_up) || 0;
+      if (keptLevelUp) breakdown.level_up = keptLevelUp;
       await window.sb.from('xp_daily_log').upsert({
-        user_id: currentUser.id, date: today, xp_earned: xp, breakdown,
+        user_id: currentUser.id, date: today, xp_earned: xp + keptLevelUp, breakdown,
       }, { onConflict: 'user_id,date' });
       showToast(`+${xp} XP aujourd'hui 🎯`);
     }
@@ -10071,6 +10753,7 @@ async function showXpBreakdown() {
     diversity_modes:     '🔀 Diversité modes',
     diversity_directions:'↔️ Diversité directions',
     social_comment:      '💬 Commentaire social',
+    level_up:            '🪜 Niveau réussi',
   };
 
   const rows = (logs || []).map(l => {
@@ -10346,7 +11029,12 @@ function buildFeedItem(s) {
   const isVerbes  = s.mode === 'verbes';
   const isGrammar = s.mode === 'grammar';
   const modeIcon  = isGrammar ? '📖' : isVerbes ? '🔤' : '📚';
-  const modeLabel = isGrammar ? ('Grammaire' + (s.theme ? ' · ' + s.theme.replace(/-/g,' ') : '')) : isVerbes ? 'Verbes NL' : 'Vocabulaire';
+  /* Séance « Niveaux » : lang = niveau-2-etape-4 | niveau-2-examen[-up] | niveau-2-etoile | niveau-2-revision */
+  const lvM = !isGrammar && !isVerbes ? /^niveau-(\d+)-(etape-(\d+)|examen|etoile|revision)(-up)?$/.exec(s.lang || '') : null;
+  const lvWhat = !lvM ? '' : lvM[3] ? `étape ${lvM[3]}` : lvM[2] === 'examen' ? 'examen' : lvM[2] === 'etoile' ? 'étoile' : 'révision';
+  const levelUpHtml = lvM && lvM[4] ? `<div class="feed-levelup">🪜 Niveau ${lvM[1]} réussi</div>` : '';
+  const modeLabel = isGrammar ? ('Grammaire' + (s.theme ? ' · ' + s.theme.replace(/-/g,' ') : '')) : isVerbes ? 'Verbes NL'
+                  : lvM ? `Niveau ${lvM[1]} · ${lvWhat}` : 'Vocabulaire';
   const modeClass = isGrammar ? 'grammar' : isVerbes ? 'verbes' : 'vocab';
   const count   = s.quiz_session_comments?.[0]?.count ?? 0;
   const dateStr = feedFormatDate(s.created_at);
@@ -10387,6 +11075,7 @@ function buildFeedItem(s) {
       <div class="feed-score-info">
         <div class="feed-score-label">${modeLabel}</div>
         <div class="feed-score-qty">${s.score} / ${s.total} questions</div>
+        ${levelUpHtml}
       </div>
       <div class="feed-score-result">
         <div class="feed-score-pct-big"><span class="${pctCls}">${pct}%</span></div>
