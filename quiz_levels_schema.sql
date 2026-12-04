@@ -2,7 +2,7 @@
 -- LazyPO — Quiz : progression du mode « Niveaux »
 -- ────────────────────────────────────────────────────────────────
 -- Pourquoi : l'onglet Quiz propose une échelle de niveaux (le vocabulaire
--- par tranches de 300 mots : 10 étapes de 30 mots à 90 %, puis un examen
+-- par tranches de 300 mots : 3 étapes de 100 mots à 90 %, puis un examen
 -- de 50 mots à 90 % qui débloque le niveau suivant). Cette table garde,
 -- par utilisateur, les étapes et examens validés, pour que la progression
 -- suive d'un appareil à l'autre.
