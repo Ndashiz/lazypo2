@@ -69,6 +69,9 @@ Caractéristiques clés : répétition espacée à étapes (réception puis prod
 - Une ligne par réponse (`is_relearn` = re-question, sur les lignes d'avant leur retrait) : `word_id`, `session_key`, `mode` (`daily` | `free` | `challenge` ; `atelier` sur les lignes d'avant son retrait), `answered_at`, `direction`, `stage` (avant la réponse), `grade` (1 raté · 2 difficile · 3 bien · 4 facile ; null pour une re-question), `correct`, `close_match`, `first_key_ms`, `total_ms`, `is_new`, `is_relearn`, `is_leech`, `was_due`, `elapsed_days`, `interval_before`, `interval_after`
 - Source des KPI et du régulateur (§5). RLS `own_answers`, index `(user_id, answered_at desc)`
 
+**`quiz_levels`** — progression du mode Niveaux (migration `quiz_levels_schema.sql`, §7ter)
+- `user_id` (PK), `state` (jsonb : par langue et par niveau, les étapes / l'examen / l'étoile avec `best`, `tries`, `passed_at`, et la liste `missed` des mots ratés), `updated_at`. RLS `own_quiz_levels`. Sans la table, la progression reste dans le navigateur.
+
 **`quiz_settings`** — réglages du moteur (migration `quiz_srs_v2.sql`)
 - `user_id` (PK), `new_per_day` (budget quotidien de nouveaux mots, défaut 8), `adjusted_on` (date locale du dernier passage du régulateur), `last_reason`. RLS `own_quiz_settings`
 
@@ -116,7 +119,9 @@ Caractéristiques clés : répétition espacée à étapes (réception puis prod
 | `lazypo_verbs_progress` | Progression verbes NL `{verbId: {correct, attempts, recent, stage, interval_days, ease_factor, lapses, last_tested, first_tested}}` (`recent` = 10 dernières tentatives, base du taux de réussite ; le reste = calendrier de révision, écrit par le quiz grille seulement) — partagée par l'entraîneur du ch. 23 (une tentative par forme demandée) et le quiz grille de l'onglet Verbes (une tentative par ligne, §12ter). |
 | `lazypo_new_intro` | `{date (locale), count}` — nouveaux mots introduits aujourd'hui sur cet appareil. Repli seulement : la base (`first_tested`, `quiz_answers`) compte tous les appareils. |
 | `lazypo_srs_settings` | Copie locale de `quiz_settings` — repli si la table n'existe pas. |
-| `lazypo_quiz_setup_mode` | `daily` ou `free` : dernier type de séance choisi. |
+| `lazypo_quiz_setup_mode` | `daily`, `free` ou `levels` : dernier type de séance choisi. |
+| `lazypo_quiz_levels` | Copie locale de `quiz_levels` `{uid, state}` — repli si la table n'existe pas, et affichage immédiat avant la lecture Supabase (§7ter). |
+| `lazypo_quiz_verbmix` | `off` quand les verbes irréguliers sont exclus de l'entraînement libre (absent = inclus). |
 | `lazypo_storycards` | Storycards `[{id, user_id, theme, description, created_at, updated_at}]` — repli seulement, tant que la table `storycards` n'existe pas (§12bis). Vidée dès que les cartes sont montées en base. |
 | `lazypo:lastActivity` | Timestamp d'activité (timeout de session). |
 
@@ -128,6 +133,8 @@ Caractéristiques clés : répétition espacée à étapes (réception puis prod
 2. **Vocabulaire utilisateur** (`is_system: false`) — ajout manuel EN/NL → FR, détection de doublon sur `(source_word, language_pair)`.
 3. **Séance du jour** (`srsComposeDaily()`, §5) — composée par le moteur : révisions par risque d'oubli, part réservée aux nouveaux mots, sangsues plafonnées, direction selon l'étape du mot.
 4. **Entraînement libre** (`buildQuizQueue()`) — les réglages à la main : paire de langue, système/user, « Needs practice », « Étudier plus tard », plage de numéros, direction forcée ou auto (= étape du mot), phrases à trous. Ordre des groupes : (flaggés si « En premier ») → dus (risque d'oubli ; les plus fragiles d'abord avec « Needs practice ») → nouveaux (tes ajouts récents d'abord, 15 par jour au plus) → vus non dus.
+5. **Niveaux** (`lvStart()`, §7ter) — le vocabulaire par tranches de 300 mots dans l'ordre d'ajout : étapes de 30 mots, examen de 50 mots tirés au hasard, 90 % pour passer au niveau suivant.
+6. **Verbes irréguliers mêlés à l'entraînement libre** (`buildFreeQueue()`, §7ter) — environ une question sur cinq est une ligne de verbe à remplir ; réglage « Inclure / Exclure ».
 
 > **Pas d'intégration IA/LLM.** Les questions viennent du vocabulaire pré-chargé (SQL) et des traductions saisies par l'utilisateur. Aucune génération ni correction par LLM.
 
@@ -253,6 +260,7 @@ presque jamais tomber.
 | Retard soldé | 20 | Actif aujourd'hui et plus aucune révision due |
 | Diversité modes | 10 | Joué 'vocab' ET ('verbes' OU **'grammar'**) aujourd'hui |
 | 1er commentaire social | 5 | 1er commentaire sur la session d'un autre |
+| **Niveau réussi** | **50 / niveau** | Examen d'un niveau réussi pour la première fois — **hors réconciliation**, crédité immédiatement (`xpAwardLevelUp()`), clé `level_up` du détail du jour |
 
 > **Réalignées en octobre 2026** sur l'apprentissage : quiz parfait, quiz de 20+ questions, maîtrise au
 > taux, récupération et diversité des directions ne rapportent plus rien — ils récompensaient les
@@ -297,7 +305,7 @@ Implémentation : `launchChallengeQuiz(wordSnapshots, wordIdsFallback, originalM
 
 ## 7. Flux UI/UX
 
-**Setup quiz** : deux onglets en tête (`#daily-panel` / `#free-panel`, choix mémorisé dans `lazypo_quiz_setup_mode`).
+**Setup quiz** : trois onglets en tête (`#daily-panel` / `#free-panel` / `#levels-panel`, choix mémorisé dans `lazypo_quiz_setup_mode`). Le troisième, **🪜 Niveaux**, a ses propres boutons de départ et masque « Start Quiz » (§7ter).
 
 - **📅 Séance du jour** (défaut) : seule la longueur se choisit (10 / 20 / 50 / 100). Quand il n'y a pas assez de révisions dues, la séance est plus courte et le panneau le dit — elle ne se complète jamais avec des mots pas encore dus ; le volume en plus se fait en Entraînement libre. Le panneau annonce ce que la séance va servir (« 20 questions — 5 nouveaux mots, 13 révisions, 2 sangsues »), les révisions dues, le budget du jour et la raison du dernier ajustement du régulateur (`renderDailyPanel()`, appelé par `updateAvailNote()`).
 - **🎛️ Entraînement libre** : les réglages ci-dessous.
@@ -408,6 +416,68 @@ Entraînement libre : paire de langue → direction → filtres (système, raté
 **Progress** : carte streak, stats (mots totaux, maîtrisés, taux), donut système/user, barres EN↔NL, heatmap 28 jours.
 
 **Multi** : classement (top 5 + user), fil scroll infini, réactions, Challenge Back, commentaires.
+
+---
+
+## 7ter. Niveaux, et verbes mêlés au vocabulaire (décembre 2026)
+
+### Niveaux — `lv*`
+
+Troisième onglet du setup. Le vocabulaire est découpé en **niveaux de 300 mots** (`LV.SIZE`), dans
+l'ordre d'ajout — celui de `vocabNum`, la colonne # de l'onglet Vocabulary —, **une échelle par
+langue source** (`lvWords(lang)` : rang du mot parmi ceux de sa langue ; le sélecteur de langue
+n'apparaît que s'il y en a deux). Le nom « Niveaux » évite la confusion avec *Challenge Back* (§6).
+
+- **Étapes** : un niveau = 10 étapes de 30 mots (`LV.STEP`), chacune posée en entier, mot →
+  traduction, à valider à **90 %** (`LV.PASS`). Elles se font dans n'importe quel ordre ; la
+  première non validée est mise en avant.
+- **Examen** : ouvert quand toutes les étapes du niveau sont validées. 50 mots (`LV.EXAM`) tirés
+  au hasard dans le niveau, à 90 % aussi. Réussi, il **débloque le niveau suivant** ; chaque
+  tentative tire d'autres mots, et on peut retenter tout de suite.
+- **Étoile ⭐** : le même examen en sens inverse (traduction → mot), une fois l'examen réussi. Elle
+  ne bloque rien.
+- **Ratés du niveau** : chaque séance met à jour `missed` (un mot raté y entre, un mot réussi en
+  sort) ; « Réviser les N ratés » les repose, sans rien valider.
+- **Série arrêtée** (bouton Stop) : elle ne compte pas — ni tentative, ni validation.
+- **Niveau incomplet** (le dernier, moins de 300 mots) : ses étapes et son examen se passent
+  quand même ; il se complète à mesure que des mots sont ajoutés, et reste réussi une fois réussi.
+  Un mot supprimé décale les rangs d'un cran, comme la colonne #.
+- **SRS** : ce sont de vraies réponses — `recordAnswer()` les enregistre comme en entraînement
+  libre, y compris la découverte de mots nouveaux (qui compte dans le budget du jour).
+- **Résultats** (`lvRenderResult()`) : sous le score, un encadré dit si l'étape ou l'examen est
+  validé et propose la suite (étape suivante, examen, niveau suivant, étoile, révision des ratés,
+  carte). La liste « Words to review » reste affichée dessous.
+- **XP et fil Multi** : un examen réussi pour la première fois crédite 50 XP tout de suite
+  (`xpAwardLevelUp()`, §5) et la séance est postée avec `lang = 'niveau-2-examen-up'` — le fil
+  affiche « Niveau 2 · examen » et une pastille « 🪜 Niveau 2 réussi » (`buildFeedItem()`). Les
+  autres séances portent `niveau-N-etape-K`, `niveau-N-examen`, `niveau-N-etoile`,
+  `niveau-N-revision`.
+- **Sauvegarde** : `lvState` dans `localStorage` (`lazypo_quiz_levels`) et dans `quiz_levels`
+  (`quiz_levels_schema.sql`, à lancer à la main). `lvSave()` relit la ligne juste avant d'écrire et
+  **fusionne** (`lvMerge()` : meilleur score, première date de réussite) : deux appareils ne
+  s'écrasent pas. Sans la table, la carte signale que la progression reste dans ce navigateur.
+
+### Verbes irréguliers mêlés à l'entraînement libre
+
+Réglage « Verbes irréguliers : Inclure / Exclure » (`#verbmix-pills`, inclus par défaut, mémorisé
+dans `lazypo_quiz_verbmix`). Sans effet avec le filtre EN→FR. Ni la séance du jour ni les niveaux
+ne mêlent de verbes : leurs chiffres restent du vocabulaire pur.
+
+- `buildFreeQueue()` : une question sur cinq (`VERB_MIX_EVERY`) est un verbe, **compris** dans le
+  nombre de questions demandé (10 questions = 8 mots + 2 verbes), jamais plus d'un verbe pour
+  quatre mots, et toujours après un mot.
+- `pickMixVerbs()` : d'abord les verbes à revoir aujourd'hui (par risque d'oubli), puis les plus
+  faibles, puis les jamais travaillés (🚩 d'abord). Les verbes supprimés de « ma liste » sont exclus.
+- La carte passe d'un champ à cinq cases (`#quiz-verb-fields` : traduction, O.V.T. sg., O.V.T. pl.,
+  V.T.T., auxiliaire), corrigées d'un coup avec les tolérances du quiz grille (`vgCellOk()`). Le
+  chrono passe de 30 à 90 secondes (`VERB_TIMER`). Entrée passe à la case suivante.
+- Elle compte pour **une** question, juste seulement si toute la ligne est juste, et s'enregistre
+  comme une ligne du quiz grille (`vbGridRecord()` : taux de réussite, et calendrier du verbe une
+  fois par jour, §12ter). Rien n'est écrit dans `quiz_progress`.
+- Dans la queue, un verbe est un item `kind: 'verb'` qui porte un faux mot sans `id` : la review
+  et le résumé l'affichent comme un mot (« gaan → aller · ging · gingen · gegaan · zijn »), les
+  outils « corriger / flagger » sont masqués, et il n'entre pas dans `word_ids` (pas de Challenge
+  Back sur un verbe).
 
 ---
 
@@ -938,6 +1008,10 @@ Côté Worker : `frame-ancestors 'self' https://jarvis.ndashiz.be`, `X-Frame-Opt
 ## 14. Historique git (thèmes principaux)
 
 Commits notables (récent → ancien) :
+
+**Niveaux et verbes mêlés (décembre 2026)**
+- Mode 🪜 Niveaux : le vocabulaire par tranches de 300 mots, étapes de 30 mots et examen de 50 mots à 90 %, étoile en sens inverse, révision des ratés, +50 XP et pastille dans le fil Multi à chaque niveau réussi — table `quiz_levels` (`quiz_levels_schema.sql`), repli localStorage
+- Entraînement libre : une question sur cinq est un verbe irrégulier (la ligne entière à remplir), réglage Inclure / Exclure
 
 **Onglet Verbes (décembre 2026)**
 - Répétition espacée des verbes : « Séance du jour » dans le quiz grille (révisions dues + 5 nouveaux verbes par jour), prochaine révision dans la liste et la correction, filtre « ⏰ À revoir » — moteur `srsNext()` / `srsComposeDaily()` réutilisé, calendrier dans `lazypo_verbs_progress`
