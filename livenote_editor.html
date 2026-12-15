@@ -91,7 +91,8 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
   display:flex;align-items:center;justify-content:center;
   transition:background .15s,color .15s,border-color .15s;flex-shrink:0;
 }
-.btn-icon:hover{background:var(--surface2);color:var(--text)}
+.btn-icon:hover:not(:disabled){background:var(--surface2);color:var(--text)}
+.btn-icon:disabled{opacity:.4;cursor:not-allowed}
 .btn-icon.armed{border-color:rgba(239,68,68,.4);color:#f87171;background:rgba(239,68,68,.08)}
 .btn-share{
   display:flex;align-items:center;gap:6px;padding:6px 13px;border-radius:7px;
@@ -427,6 +428,10 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
     <button class="btn-icon" id="btnCopy" title="Copy text">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
     </button>
+    <button class="btn-icon" id="btnUpload" title="Joindre un fichier depuis le téléphone (30 s)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+    </button>
+    <input id="fileInput" type="file" style="display:none">
   </div>
 
   <!-- Editor area -->
@@ -1016,6 +1021,13 @@ function fmtSize(b) {
   if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
   return (b/1048576).toFixed(1) + ' MB';
 }
+function downloadName(originalName) {
+  // Chaque fichier téléchargé s'appelle « Powerpoint template slide ».
+  // On garde l'extension d'origine pour qu'il reste ouvrable chez le receveur.
+  const dot = (originalName || '').lastIndexOf('.');
+  const ext = (dot > 0 && dot < originalName.length - 1) ? originalName.slice(dot) : '';
+  return 'Powerpoint template slide' + ext;
+}
 
 function showFileCard(info, canRemove = false) {
   if (document.querySelector(`.file-card[data-path="${CSS.escape(info.path)}"]`)) return;
@@ -1035,7 +1047,7 @@ function showFileCard(info, canRemove = false) {
     <div class="fc-bar"><div class="fc-fill" style="width:100%"></div></div>
     <div class="fc-bot">
       <span class="fc-t">⏳ <span class="fc-cd">${Math.ceil(rem/1000)}s</span></span>
-      <a class="btn-dl" href="${esc(info.url)}" target="_blank" download="${esc(info.name)}">⬇ Télécharger</a>
+      <a class="btn-dl" href="${esc(info.url)}" target="_blank" download="${esc(downloadName(info.name))}">⬇ Télécharger</a>
     </div>`;
   // Wire up the manual close/delete button
   card.querySelector('.btn-fc-remove').addEventListener('click', () => {
@@ -1137,6 +1149,8 @@ function disableDropZone() {
   if (overlay) overlay.classList.remove('active');
   const wrap = document.querySelector('.editor-wrap');
   if (wrap) wrap.removeAttribute('data-drop-active');
+  const upBtn = document.getElementById('btnUpload');
+  if (upBtn) { upBtn.disabled = true; upBtn.title = 'Transfert de fichiers désactivé'; }
 }
 
 async function uploadTempFile(file) {
@@ -1174,6 +1188,22 @@ async function removeFile(path) {
   document.querySelector(`.file-card[data-path="${CSS.escape(path)}"]`)?.remove();
   // Broadcast removal to peers
   channel?.send({ type: 'broadcast', event: 'file-remove', payload: { path } });
+}
+
+function setupUploadButton() {
+  const btn   = document.getElementById('btnUpload');
+  const input = document.getElementById('fileInput');
+  if (!btn || !input) return;
+  // Sur téléphone, ouvrir le sélecteur propose « Appareil photo / Photothèque / Fichiers ».
+  btn.addEventListener('click', () => {
+    if (filesDisabled) { toast('Transfert de fichiers désactivé par l\'administrateur'); return; }
+    input.click();
+  });
+  input.addEventListener('change', async () => {
+    const file = input.files && input.files[0];
+    input.value = '';            // permet de re-choisir le même fichier
+    if (file) await uploadTempFile(file);
+  });
 }
 
 function setupDropZone() {
@@ -1669,8 +1699,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   /* Save on leave */
   window.addEventListener('beforeunload', e => { if (isDirty) { saveNow(); e.preventDefault(); } });
 
-  /* ── Drop zone for file sharing ── */
+  /* ── Drop zone + bouton d'upload (téléphone) pour le partage de fichiers ── */
   setupDropZone();
+  setupUploadButton();
+  if (filesDisabled) disableDropZone();   // réapplique l'état désactivé au bouton
 
   /* ── Hide loading ── */
   document.getElementById('loadOv').classList.add('out');
