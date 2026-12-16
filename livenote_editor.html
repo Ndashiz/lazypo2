@@ -383,6 +383,14 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
 @media(max-width:768px){
   .btn-share span{display:none}
   #plainEditor{padding:16px}
+  /* Topbar tenue sur une ligne : on resserre et on masque l'informatif
+     (libellé « Docs », présence, compteur) pour que les boutons d'action —
+     Partager, Copier et surtout Joindre — restent visibles sur téléphone. */
+  .topbar{gap:5px;padding:0 8px}
+  .btn-back{padding:6px 7px}
+  .btn-back span{display:none}
+  .presence-bar,.p-count{display:none}
+  .title-input{font-size:14px;padding:5px 4px}
 }
 </style>
 </head>
@@ -411,7 +419,7 @@ html,body{height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;backgroun
   <div class="topbar">
     <a href="livenote.html" class="btn-back">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
-      Docs
+      <span>Docs</span>
     </a>
     <input id="titleInput" class="title-input" type="text" placeholder="Untitled…" maxlength="120">
     <div class="mode-toggle">
@@ -1022,11 +1030,11 @@ function fmtSize(b) {
   return (b/1048576).toFixed(1) + ' MB';
 }
 function downloadName(originalName) {
-  // Chaque fichier téléchargé s'appelle « Powerpoint template slide ».
+  // Chaque fichier téléchargé s'appelle « template ».
   // On garde l'extension d'origine pour qu'il reste ouvrable chez le receveur.
   const dot = (originalName || '').lastIndexOf('.');
   const ext = (dot > 0 && dot < originalName.length - 1) ? originalName.slice(dot) : '';
-  return 'Powerpoint template slide' + ext;
+  return 'template' + ext;
 }
 
 function showFileCard(info, canRemove = false) {
