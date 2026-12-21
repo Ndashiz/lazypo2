@@ -1029,12 +1029,25 @@ function fmtSize(b) {
   if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
   return (b/1048576).toFixed(1) + ' MB';
 }
-function downloadName(originalName) {
-  // Chaque fichier téléchargé s'appelle « template ».
-  // On garde l'extension d'origine pour qu'il reste ouvrable chez le receveur.
-  const dot = (originalName || '').lastIndexOf('.');
-  const ext = (dot > 0 && dot < originalName.length - 1) ? originalName.slice(dot) : '';
-  return 'template' + ext;
+const PPT_EXTS = ['ppt','pptx','pptm','pps','ppsx','ppsm','pot','potx','potm'];
+function downloadName(info) {
+  // Chaque fichier téléchargé s'appelle « template » — « template slides »
+  // quand c'est un PowerPoint. On garde l'extension d'origine pour qu'il
+  // reste ouvrable chez le receveur.
+  const name = (info && info.name) || '';
+  const type = (info && info.type) || '';
+  const dot  = name.lastIndexOf('.');
+  const ext  = (dot > 0 && dot < name.length - 1) ? name.slice(dot) : '';
+  const isPpt = PPT_EXTS.includes(ext.slice(1).toLowerCase())
+    || type.includes('presentationml') || type.includes('ms-powerpoint');
+  return (isPpt ? 'template slides' : 'template') + ext;
+}
+function downloadUrl(info) {
+  // L'attribut download est ignoré sur une URL d'une autre origine (le bucket
+  // Supabase) : c'est ?download=<nom> qui fait poser le nom par le serveur
+  // (Content-Disposition). On garde les deux.
+  const url = info.url || '';
+  return url + (url.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(downloadName(info));
 }
 
 function showFileCard(info, canRemove = false) {
@@ -1055,7 +1068,7 @@ function showFileCard(info, canRemove = false) {
     <div class="fc-bar"><div class="fc-fill" style="width:100%"></div></div>
     <div class="fc-bot">
       <span class="fc-t">⏳ <span class="fc-cd">${Math.ceil(rem/1000)}s</span></span>
-      <a class="btn-dl" href="${esc(info.url)}" target="_blank" download="${esc(downloadName(info.name))}">⬇ Télécharger</a>
+      <a class="btn-dl" href="${esc(downloadUrl(info))}" target="_blank" download="${esc(downloadName(info))}">⬇ Télécharger</a>
     </div>`;
   // Wire up the manual close/delete button
   card.querySelector('.btn-fc-remove').addEventListener('click', () => {
